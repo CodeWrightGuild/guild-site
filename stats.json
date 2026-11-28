@@ -1,12 +1,19 @@
 {
-  "updated": "2026-11-14",
-  "note": "Percentages show the share of flagged events attributed to each check.",
+  "updated": "2026-11-28",
+  "note": "Placeholder numbers: replace with your real test results in stats-editor.html. Detection rate = share of test sessions where the cheat was caught.",
   "strengths": [
     {
-      "label": "Strength 2",
-      "rows": [
-        { "name": "TriggerBot", "value": 0.7 },
-        { "name": "KillAura", "value": -0.0 }
+      "label": "Strength 1",
+      "falseBans": 0.0,
+      "clients": [
+        { "name": "Doomsday", "group": "paid", "detected": 0 },
+        { "name": "Vape V4",  "group": "paid", "detected": 0 },
+        { "name": "Rise",     "group": "paid", "detected": 0 },
+        { "name": "Slinky",   "group": "paid", "detected": 0 },
+        { "name": "Raven",    "group": "free", "detected": 0 },
+        { "name": "OpenMyau", "group": "free", "detected": 0 },
+        { "name": "Meteor",   "group": "free", "detected": 0 },
+        { "name": "Wurst",    "group": "free", "detected": 0 }
       ]
     }
   ]

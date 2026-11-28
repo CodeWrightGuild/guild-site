@@ -82,14 +82,32 @@ dialog.buy::backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(8px)}
 .st-tab{font:inherit;font-size:13.5px;font-weight:600;padding:9px 18px;border-radius:100px;border:1px solid #2a323d;background:transparent;color:#c9d1db;cursor:pointer;transition:border-color .2s,color .2s}
 .st-tab:hover{border-color:#9aa4b2}
 .st-tab.on{border-color:#34e0b8;color:#34e0b8;background:rgba(52,224,184,.07)}
-.st-card{border:1px solid #232a33;border-radius:16px;padding:10px 22px 18px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),#07080a}
-.st-row{display:grid;grid-template-columns:150px 1fr 70px;gap:16px;align-items:center;padding:13px 0;border-top:1px solid #161b22;font-size:14.5px}
-.st-row:first-child{border-top:0}
+.st-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.st-kpi{border:1px solid #232a33;border-radius:14px;padding:16px 18px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),#07080a}
+.st-kpi b{display:block;font-family:"Iowan Old Style",Georgia,serif;font-size:32px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.st-kpi span{display:block;font-size:12.5px;color:#8d97a5;margin-top:6px}
+.st-kpi.ok b{color:#34e0b8}.st-kpi.bad b{color:#ff7a7a}.st-kpi.paid b{color:#ffb347}.st-kpi.free b{color:#5aa9ff}
+.st-card{border:1px solid #232a33;border-radius:16px;padding:6px 22px 14px;margin-bottom:16px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),#07080a}
+.st-gh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:#8d97a5}
+.st-gh em{font-style:normal;letter-spacing:.04em;text-transform:none;font-weight:500;color:#6f7a88}
+.st-gh.paid{color:#ffb347}.st-gh.free{color:#5aa9ff}
+.st-row{display:grid;grid-template-columns:minmax(150px,210px) 1fr 70px;gap:16px;align-items:center;padding:11px 0;border-top:1px solid #161b22;font-size:14.5px}
+.st-gh+.st-row{border-top:0}
+.st-who{display:flex;align-items:center;gap:12px;min-width:0}
+.st-who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-logo{flex:none;width:32px;height:32px;border-radius:9px;object-fit:contain;background:#0b0e12;border:1px solid #232a33}
+.st-mono{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.12)}
 .st-bar{height:8px;border-radius:8px;background:#11161c;overflow:hidden}
-.st-bar i{display:block;height:100%;width:0;background:#34e0b8;border-radius:8px;transition:width .6s ease}
+.st-bar i{display:block;height:100%;width:0;border-radius:8px;transition:width .6s ease}
+.st-bar i.paid{background:#ffb347}.st-bar i.free{background:#5aa9ff}
 .st-val{text-align:right;font-variant-numeric:tabular-nums;color:#fff;font-weight:600}
+.st-fb{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;padding:16px 0 8px}
+.st-fb p{font-size:14px;color:#aab3bf;margin:0}
+.st-fb .st-bar{grid-column:1/-1;height:10px}
+.st-fb .st-bar i{background:#ff7a7a}
+.st-empty{padding:18px 0;color:#6f7a88;font-size:14px}
 .st-note{font-size:12.5px;color:#6f7a88;margin-top:14px;text-align:center}
-@media (max-width:560px){.st-row{grid-template-columns:110px 1fr 56px;gap:10px}}
+@media (max-width:560px){.st-row{grid-template-columns:minmax(110px,1fr) 80px 52px;gap:10px}.st-kpi b{font-size:26px}}
 .checkout label{display:block;font-size:13px;color:#8d97a5;margin:0 0 6px}
 .checkout input[type=email]{width:100%;font:inherit;font-size:15px;padding:12px 14px;border-radius:10px;border:1px solid #2a323d;background:#0b0e12;color:#eef2f7;margin-bottom:16px}
 .checkout input[type=email]:focus{outline:0;border-color:#34e0b8}
@@ -206,9 +224,10 @@ if(BEDROCK_BG) window.AEGIS_BEDROCK=1;</script>
 <!-- Statistics are hidden for now. To bring them back, set SHOW_STATS to true in the script below and delete the "hidden" attribute here. -->
 <section class="stats-sec" id="statistics" aria-labelledby="st-h" hidden>
   <h2 id="st-h">Detection statistics</h2>
-  <p class="sub">How often each check fires at each detection strength.</p>
+  <p class="sub">How Aegis performs against paid and free cheat clients at each detection strength, and how often it wrongly bans a legit player.</p>
   <div class="st-tabs" id="st-tabs" role="tablist"></div>
-  <div class="st-card" id="st-card"></div>
+  <div class="st-sum" id="st-sum"></div>
+  <div id="st-card"></div>
   <p class="st-note" id="st-note"></p>
 </section>
 <script>
@@ -283,24 +302,49 @@ if(BEDROCK_BG) window.AEGIS_BEDROCK=1;</script>
 <script>
 /* ===== STATISTICS =====
    The numbers live in stats.json (same folder as this page). Edit that file, or open stats-editor.html, to update them.
+   Logos: put a square PNG at logos/<name>.png (name in lower case, letters and digits only: logos/doomsday.png, logos/vapev4.png, ...)
+   or set "logo" on a client in stats.json. Without a logo file a coloured letter badge is shown instead.
    This default is only used if stats.json cannot be loaded (for example when opening the page straight from disk). */
-var SHOW_STATS=false;   /* flip to true when the statistics are ready */
-var STATS_DEFAULT={updated:'',note:'',strengths:[{label:'Strength 2',rows:[{name:'TriggerBot',value:0.7},{name:'KillAura',value:-0.0}]}]};
+var SHOW_STATS=false;   /* flip to true when the statistics are ready (and the numbers in stats.json are real) */
+var STATS_DEFAULT={updated:'',note:'',strengths:[{label:'Strength 2',falseBans:0,clients:[
+  {name:'Doomsday',group:'paid',detected:0},{name:'Vape V4',group:'paid',detected:0},
+  {name:'OpenMyau',group:'free',detected:0},{name:'Meteor',group:'free',detected:0}]}]};
 (function(){
   if(!SHOW_STATS) return;
-  var tabs=document.getElementById('st-tabs'), card=document.getElementById('st-card'), note=document.getElementById('st-note');
-  function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-  function fmt(v){ return (Object.is(v,-0)||v<0?'-':'')+Math.abs(v).toFixed(1)+'%'; }
+  var tabs=document.getElementById('st-tabs'), sum=document.getElementById('st-sum'), card=document.getElementById('st-card'), note=document.getElementById('st-note');
+  function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function pct(v){ v=+v||0; return (Object.is(v,-0)||v<0?'0':Math.abs(v).toFixed(1).replace(/\.0$/,''))+'%'; }
+  function slug(n){ return String(n).toLowerCase().replace(/[^a-z0-9]/g,''); }
+  function hue(n){ var h=0; for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))%360; return h; }
+  function mono(n){ var c=String(n).trim().charAt(0).toUpperCase()||'?', h=hue(n);
+    return '<span class="st-mono" style="background:linear-gradient(135deg,hsl('+h+',55%,38%),hsl('+((h+40)%360)+',55%,24%))" aria-hidden="true">'+esc(c)+'</span>'; }
+  function who(c){ var src=c.logo||('logos/'+slug(c.name)+'.png');
+    return '<div class="st-who"><img class="st-logo" src="'+esc(src)+'" alt="" loading="lazy" data-m="'+esc(c.name)+'"><span>'+esc(c.name)+'</span></div>'; }
+  function avg(l){ return l.length?l.reduce(function(a,c){ return a+(+c.detected||0); },0)/l.length:0; }
+  function group(title,cls,list){
+    if(!list.length) return '';
+    return '<div class="st-card"><div class="st-gh '+cls+'">'+title+'<em>Detection rate</em></div>'+list.map(function(c){ var v=+c.detected||0;
+      return '<div class="st-row">'+who(c)+'<div class="st-bar"><i class="'+cls+'" data-w="'+Math.min(Math.max(v,0),100)+'"></i></div><span class="st-val">'+pct(v)+'</span></div>'; }).join('')+'</div>'; }
   function render(D){
-    var S=D.strengths||[]; tabs.innerHTML=''; card.innerHTML='';
+    var S=D.strengths||[]; tabs.innerHTML=''; card.innerHTML=''; sum.innerHTML='';
     var txt=[]; if(D.note) txt.push(D.note); if(D.updated) txt.push('Updated '+D.updated); note.textContent=txt.join(' \u00b7 ');
     function show(k){
       Array.prototype.forEach.call(tabs.children,function(b,i){ b.classList.toggle('on',i===k); });
-      var rows=S[k].rows||[], max=Math.max.apply(null,rows.map(function(r){return Math.max(+r.value,0);}).concat([1]));
-      card.innerHTML=rows.map(function(r){ var v=+r.value;
-        return '<div class="st-row"><span>'+esc(r.name)+'</span><div class="st-bar"><i data-w="'+(Math.max(v,0)/max*100)+'"></i></div><span class="st-val">'+fmt(v)+'</span></div>'; }).join('');
+      var g=S[k], cl=g.clients||[], paid=cl.filter(function(c){return c.group!=='free';}), free=cl.filter(function(c){return c.group==='free';});
+      var fb=+g.falseBans||0, all=avg(cl);
+      sum.innerHTML=
+        '<div class="st-kpi paid"><b>'+pct(avg(paid))+'</b><span>Average detection, paid clients</span></div>'+
+        '<div class="st-kpi free"><b>'+pct(avg(free))+'</b><span>Average detection, free clients</span></div>'+
+        '<div class="st-kpi ok"><b>'+pct(all)+'</b><span>Cheats caught overall</span></div>'+
+        '<div class="st-kpi bad"><b>'+pct(fb)+'</b><span>False bans (legit players wrongly flagged)</span></div>';
+      card.innerHTML=group('Paid cheat clients','paid',paid)+group('Free cheat clients','free',free)+
+        (cl.length?'':'<div class="st-card"><p class="st-empty">No clients added for this strength yet.</p></div>')+
+        '<div class="st-card"><div class="st-fb"><p><b style="color:#fff">False ban rate</b> &middot; share of legit players wrongly punished</p><span class="st-val">'+pct(fb)+'</span>'+
+        '<div class="st-bar"><i data-w="'+Math.min(Math.max(fb,0),100)+'"></i></div></div></div>';
+      Array.prototype.forEach.call(card.querySelectorAll('img.st-logo'),function(im){
+        im.addEventListener('error',function(){ var t=document.createElement('div'); t.innerHTML=mono(im.dataset.m); im.replaceWith(t.firstChild); }); });
       requestAnimationFrame(function(){ requestAnimationFrame(function(){
-        Array.prototype.forEach.call(card.querySelectorAll('i'),function(e){ e.style.width=e.dataset.w+'%'; }); }); });
+        Array.prototype.forEach.call(card.querySelectorAll('i[data-w]'),function(e){ e.style.width=e.dataset.w+'%'; }); }); });
     }
     S.forEach(function(g,k){ var b=document.createElement('button'); b.type='button'; b.className='st-tab'; b.textContent=g.label;
       b.addEventListener('click',function(){ show(k); }); tabs.appendChild(b); });
