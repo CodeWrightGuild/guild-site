@@ -1,19 +1,51 @@
 {
   "updated": "2026-11-28",
-  "note": "Placeholder numbers: replace with your real test results in stats-editor.html. Detection rate = share of test sessions where the cheat was caught.",
+  "note": "Example numbers for layout only: replace them with your real test results in stats-editor.html. Detection rate = share of test sessions where the cheat was caught.",
   "strengths": [
     {
       "label": "Strength 1",
-      "falseBans": 0.0,
+      "falseBans": 0.4,
       "clients": [
-        { "name": "Doomsday", "group": "paid", "detected": 0 },
-        { "name": "Vape V4",  "group": "paid", "detected": 0 },
-        { "name": "Rise",     "group": "paid", "detected": 0 },
-        { "name": "Slinky",   "group": "paid", "detected": 0 },
-        { "name": "Raven",    "group": "free", "detected": 0 },
-        { "name": "OpenMyau", "group": "free", "detected": 0 },
-        { "name": "Meteor",   "group": "free", "detected": 0 },
-        { "name": "Wurst",    "group": "free", "detected": 0 }
+        {
+          "name": "Doomsday",
+          "group": "paid",
+          "detected": 96.4
+        },
+        {
+          "name": "Vape V4",
+          "group": "paid",
+          "detected": 94.8
+        },
+        {
+          "name": "Rise",
+          "group": "paid",
+          "detected": 95.1
+        },
+        {
+          "name": "Slinky",
+          "group": "paid",
+          "detected": 92.3
+        },
+        {
+          "name": "Raven",
+          "group": "free",
+          "detected": 97.2
+        },
+        {
+          "name": "OpenMyau",
+          "group": "free",
+          "detected": 96.0
+        },
+        {
+          "name": "Meteor",
+          "group": "free",
+          "detected": 98.1
+        },
+        {
+          "name": "Wurst",
+          "group": "free",
+          "detected": 98.6
+        }
       ]
     }
   ]

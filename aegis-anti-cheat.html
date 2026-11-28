@@ -221,8 +221,8 @@ if(BEDROCK_BG) window.AEGIS_BEDROCK=1;</script>
   </div>
 </div>
 <div class="hero-logo"><span class="aegis-logo" role="img" aria-label="Aegis-Anti-Cheat logo"></span></div></main>
-<!-- Statistics are hidden for now. To bring them back, set SHOW_STATS to true in the script below and delete the "hidden" attribute here. -->
-<section class="stats-sec" id="statistics" aria-labelledby="st-h" hidden>
+<!-- Statistics: shown. To hide them, set SHOW_STATS to false in the script below and add the "hidden" attribute to this section. -->
+<section class="stats-sec" id="statistics" aria-labelledby="st-h">
   <h2 id="st-h">Detection statistics</h2>
   <p class="sub">How Aegis performs against paid and free cheat clients at each detection strength, and how often it wrongly bans a legit player.</p>
   <div class="st-tabs" id="st-tabs" role="tablist"></div>
@@ -305,7 +305,7 @@ if(BEDROCK_BG) window.AEGIS_BEDROCK=1;</script>
    Logos: put a square PNG at logos/<name>.png (name in lower case, letters and digits only: logos/doomsday.png, logos/vapev4.png, ...)
    or set "logo" on a client in stats.json. Without a logo file a coloured letter badge is shown instead.
    This default is only used if stats.json cannot be loaded (for example when opening the page straight from disk). */
-var SHOW_STATS=false;   /* flip to true when the statistics are ready (and the numbers in stats.json are real) */
+var SHOW_STATS=true;   /* set to false to hide the statistics again */
 var STATS_DEFAULT={updated:'',note:'',strengths:[{label:'Strength 2',falseBans:0,clients:[
   {name:'Doomsday',group:'paid',detected:0},{name:'Vape V4',group:'paid',detected:0},
   {name:'OpenMyau',group:'free',detected:0},{name:'Meteor',group:'free',detected:0}]}]};
