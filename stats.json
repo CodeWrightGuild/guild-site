@@ -27,14 +27,9 @@
           "detected": 92.3
         },
         {
-          "name": "Raven",
+          "name": "LiquidBounce",
           "group": "free",
-          "detected": 97.2
-        },
-        {
-          "name": "OpenMyau",
-          "group": "free",
-          "detected": 96.0
+          "detected": 97.4
         },
         {
           "name": "Meteor",
