@@ -48,7 +48,11 @@ dialog.buy::backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(8px)}
 .buy-x{position:fixed;top:18px;right:22px;z-index:5;background:rgba(8,9,11,.9);border:1px solid #2a323d;color:#c9d1db;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:20px}
 .buy-x:hover{border-color:#fff;color:#fff}
 .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
-.tiers[hidden],.checkout[hidden],.buy-title[hidden]{display:none}
+.tiers[hidden],.checkout[hidden],.buy-title[hidden],.tier[hidden]{display:none}
+#tiers.solo{grid-template-columns:minmax(280px,380px);justify-content:center}
+.tier.soon h3{font-size:19px;line-height:1.25;padding-right:92px;min-height:48px}
+.tier.soon .pick{opacity:.5;cursor:not-allowed}
+.tier.soon .pick:hover{transform:none;box-shadow:none;background:#eef2f7;border-color:#eef2f7}
 @media (max-width:1020px){.tiers{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.tiers{grid-template-columns:1fr}}
 .tier{display:flex;flex-direction:column;border:1px solid #232a33;border-radius:16px;padding:22px 20px;
@@ -346,10 +350,10 @@ var DISCORD_INVITE='';   /* your permanent Discord invite, e.g. 'https://discord
 var OFFER_INVOICE=false;   /* off: an invoice has to be addressed to an email, and your Google email is not necessarily the one on the buyer's PayPal. Payment is PayPal's own checkout only. */
 var CURRENCY='USD';   /* the currency preselected at checkout; customers can change it */
 var TIERS=[
-  {name:'Starter', price:20,  tagline:'Small servers',   color:'#34e0b8', shape:'tetra'},
-  {name:'Standard',price:55,  tagline:'Growing servers', color:'#5aa9ff', shape:'octa'},
-  {name:'Plus',    price:90,  tagline:'Busy servers',    color:'#b48cff', shape:'cube'},
-  {name:'Network', price:115, tagline:'Server networks', color:'#ffb347', shape:'icosa'}
+  {name:'Starter', price:20,  tagline:'Small servers',   color:'#e6ebf2', shape:'tetra'},   /* colour of the $20 card: change this hex */
+  {name:'Standard',price:55,  tagline:'Growing servers', color:'#5aa9ff', shape:'octa', soon:true},
+  {name:'Plus',    price:90,  tagline:'Busy servers',    color:'#b48cff', shape:'cube', soon:true},
+  {name:'Network', price:115, tagline:'Server networks', color:'#ffb347', shape:'icosa', soon:true}
 ];
 /* Row = [label, [4 values], optional [4 small tags shown in brackets after the label], optional [4 hover explanations]] */
 var FEATURES=[
@@ -473,9 +477,14 @@ function polyInit(card,t){
         +'</span><span'+(v==='\u2713'?' class="ok"':'')+'>'+(off?'\u2014':esc(v))+'</span></li>'; }).join('');
     var el=document.createElement('article'); el.className='tier'; el.style.setProperty('--c',t.color);
     el.innerHTML='<span class="shape" aria-hidden="true"><canvas></canvas></span>'
-      +'<small>'+esc(t.tagline)+'</small><h3>'+esc(t.name)+'</h3><div class="price">'+money(t.price)+'</div>'
-      +'<ul class="rows">'+rows+'</ul><button class="pick" type="button" data-i="'+i+'">Choose '+esc(t.name)+'</button>';
+      +'<small>'+esc(t.tagline)+'</small><h3>'+(t.soon?'Coming soon | Secrets':esc(t.name))+'</h3><div class="price">'+money(t.price)+'</div>'
+      +'<ul class="rows">'+rows+'</ul><button class="pick" type="button" data-i="'+i+'"'+(t.soon?' disabled':'')+'>'+(t.soon?'Coming soon':'Choose '+esc(t.name))+'</button>';
+    if(t.soon){ el.classList.add('soon'); el.hidden=true; }
     list.appendChild(el); polyInit(el,t); });
+  list.classList.add('solo');   /* only Starter is on sale for now; typing "secrets" on the page reveals the other cards */
+  (function(){ var buf=''; document.addEventListener('keydown',function(e){
+    var t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return; if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1) return;
+    buf=(buf+e.key.toLowerCase()).slice(-7); if(buf==='secrets'){ list.classList.remove('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=false; }); } }); })();
   function reset(){ stopTrack(); go.textContent='Pay with PayPal'; d.classList.remove('paying'); if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; msg.innerHTML=''; go.hidden=false; email.hidden=false; inv.hidden=!OFFER_INVOICE; gwrap.hidden=false; curWrap.hidden=false; syncAuth();
     ['label','.total'].forEach(function(q){ document.querySelector('#checkout '+q).hidden=false; });
     box.hidden=true; list.hidden=false; ttl.hidden=false;
