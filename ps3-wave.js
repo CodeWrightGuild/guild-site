@@ -9,7 +9,7 @@
   if(window.AEGIS_BEDROCK){ var oc=document.getElementById('bg'); if(oc) oc.style.display='none'; return; }
   var c=document.getElementById('bg'); if(!c) return;
   var me=document.currentScript, BASE=me&&me.src?me.src.replace(/[^\/]*(\?.*)?$/,''):'';
-  var GAIN={body:1,strands:1,sparkles:1,ripple:1}, SPEED=1, DPR_MAX=1.5;
+  var GAIN={body:1.7,strands:1,sparkles:.6,ripple:3}, SPEED=1.6, DPR_MAX=1.5;
   var KA=[
     0.4498,0.6422,0.6422,0.6422,
     0.4335,0.6091,0.6091,0.6091,
@@ -46,7 +46,7 @@
     0.1707,0.2066,0.1121,0.0000];
   var VS='attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }', FS=`precision highp float;
 uniform vec2 R; uniform float T; uniform vec4 KA[16]; uniform vec4 KB[16]; uniform vec4 G;   /* G = body, lines, sparkles, ripple */
-const float RA=1.8303, PI=3.14159265, Z=3.2, FW=.62*Z/2.1;   /* Z = zoom out: 1 = ribbon fills the width, bigger = further away. FW = how far past each end the ribbon fades out (scales with Z so it still reaches the screen edges) */
+const float RA=1.8303, PI=3.14159265, Z=1.0, FW=.62*max(Z,2.1)/2.1;   /* Z = zoom out: 1 = ribbon fills the width, bigger = further away. FW = how far past each end the ribbon fades out (scales with Z so it still reaches the screen edges) */
 vec4 cat(vec4 a,vec4 b,vec4 c,vec4 d,float k){ return .5*((2.*b)+(-a+c)*k+(2.*a-5.*b+4.*c-d)*k*k+(-a+3.*b-3.*c+d)*k*k*k); }
 vec4 shapeAt(float u){ u=clamp(u,0.,.99999)*15.; float f=floor(u), k=u-f; vec4 r=KA[0];
   for(int i=0;i<15;i++){ if(float(i)==f){ vec4 p1=KA[i], p2=KA[i+1], p0=p1, p3=p2; if(i>0) p0=KA[i-1]; if(i<14) p3=KA[i+2]; r=cat(p0,p1,p2,p3,k); } } return r; }
@@ -106,7 +106,7 @@ void main(){
   val+=(hash(fc+fract(t)*91.)-.5)/255.;
   gl_FragColor=vec4(vec3(clamp(val,0.,1.)),1.);
 }`;
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce=false;   /* decorative background: always animate (reduced-motion used to freeze it, which looked broken) */
   function fallback(){ if(document.getElementById('ps3-fb')) return; var s=document.createElement('script'); s.id='ps3-fb'; s.src=BASE+'ps3-wave-bitmap.js'; document.head.appendChild(s); }
   var gl=null; try{ gl=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'})||c.getContext('experimental-webgl'); }catch(e){}
   if(!gl){ fallback(); return; }
