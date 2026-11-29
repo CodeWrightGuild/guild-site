@@ -1,1 +1,2 @@
-Put square PNG logos here, named in lower case with letters/digits only: doomsday.png, vapev4.png, rise.png, slinky.png, raven.png, openmyau.png, meteor.png, wurst.png
+Client logos for the statistics section. File name = client name in lower case, letters and digits only (Vape V4 -> vapev4.png).
+Present: doomsday, rise, vapev4, slinky, wurst, liquidbounce. Missing: meteor.png (a letter badge is shown until you add it).

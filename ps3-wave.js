@@ -46,19 +46,21 @@
     0.1707,0.2066,0.1121,0.0000];
   var VS='attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }', FS=`precision highp float;
 uniform vec2 R; uniform float T; uniform vec4 KA[16]; uniform vec4 KB[16]; uniform vec4 G;   /* G = body, lines, sparkles, ripple */
-const float RA=1.8303, PI=3.14159265;
+const float RA=1.8303, PI=3.14159265, Z=1.5;   /* Z = zoom out: 1 = ribbon fills the width, bigger = further away */
 vec4 cat(vec4 a,vec4 b,vec4 c,vec4 d,float k){ return .5*((2.*b)+(-a+c)*k+(2.*a-5.*b+4.*c-d)*k*k+(-a+3.*b-3.*c+d)*k*k*k); }
-vec4 shapeAt(float u){ u=clamp(u,0.,1.)*15.; float f=floor(u), k=u-f; vec4 r=KA[0];
+vec4 shapeAt(float u){ u=clamp(u,0.,.99999)*15.; float f=floor(u), k=u-f; vec4 r=KA[0];
   for(int i=0;i<15;i++){ if(float(i)==f){ vec4 p1=KA[i], p2=KA[i+1], p0=p1, p3=p2; if(i>0) p0=KA[i-1]; if(i<14) p3=KA[i+2]; r=cat(p0,p1,p2,p3,k); } } return r; }
-vec4 lightAt(float u){ u=clamp(u,0.,1.)*15.; float f=floor(u), k=u-f; vec4 r=KB[0];
+vec4 lightAt(float u){ u=clamp(u,0.,.99999)*15.; float f=floor(u), k=u-f; vec4 r=KB[0];
   for(int i=0;i<15;i++){ if(float(i)==f){ vec4 p1=KB[i], p2=KB[i+1], p0=p1, p3=p2; if(i>0) p0=KB[i-1]; if(i<14) p3=KB[i+2]; r=cat(p0,p1,p2,p3,k); } } return max(r,0.); }
-float clusterW(vec2 fc){ float u=fc.x/R.x; return smoothstep(.34,.05,u); }
+float clusterW(vec2 fc){ float u=(fc.x/R.x-.5)*Z+.5; return smoothstep(.34,.05,u); }
+vec4 shapeX(float u){ float c=clamp(u,0.,1.); vec4 s=shapeAt(c); float e=u-c; if(e<0.) s+=(KA[1]-KA[0])*15.*e*.85; else if(e>0.) s+=(KA[15]-KA[14])*15.*e*.85; return s; }
+vec4 lightX(float u){ vec4 l=lightAt(clamp(u,0.,1.)); return l*smoothstep(.34,0.,max(-u,u-1.)); }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float line(float d,float s){ return exp(-d*d/(2.*s*s))*.8+exp(-abs(d)/(s*6.))*.2; }
 float sparks(vec2 q,float cell,float seed,float rad,float dens,float t,float spd){
   q.x+=t*spd; vec2 g=floor(q/cell), f=fract(q/cell), c=(g+.5)*cell; c.x-=t*spd;
-  float u=c.x/R.x, ys=1.-c.y/R.y, yy=.5+(ys-.5)*R.y*RA/R.x;
-  vec4 s=shapeAt(u); float mid=mix(s.x,s.w,.55), hw=max(abs(s.w-s.x)*.6,.05);
+  float u=(c.x/R.x-.5)*Z+.5, ys=1.-c.y/R.y, yy=.5+(ys-.5)*R.y*RA/R.x*Z;
+  vec4 s=shapeX(u); float mid=mix(s.x,s.w,.55), hw=max(abs(s.w-s.x)*.6,.05);
   float v=(yy-mid)/hw;
   float left=1.+14.*exp(-u*u/(2.*.09*.09)); float d0=dens*exp(-v*v*1.4)*left;
   float h=hash(g+seed); if(h>d0) return 0.;
@@ -67,22 +69,22 @@ float sparks(vec2 q,float cell,float seed,float rad,float dens,float t,float spd
   return (.4+.6*hash(g+seed+8.8))*tw*exp(-d*d/(2.*rad*rad));
 }
 void main(){
-  vec2 fc=gl_FragCoord.xy; float u=fc.x/R.x, ys=1.-fc.y/R.y, t=T;
-  float yy=.5+(ys-.5)*R.y*RA/R.x, S=R.x/RA, sc=S/725.;    /* S = pixels per picture height, sc = scale against the reference */
-  vec4 s=shapeAt(u), li=lightAt(u); float rip=G.w;
+  vec2 fc=gl_FragCoord.xy; float u=(fc.x/R.x-.5)*Z+.5, ys=1.-fc.y/R.y, t=T;
+  float yy=.5+(ys-.5)*R.y*RA/R.x*Z, S=R.x/RA/Z, sc=S/725.;    /* S = pixels per picture height, sc = scale against the reference */
+  vec4 s=shapeX(u), li=lightX(u); float rip=G.w; float ef=smoothstep(.34,0.,max(-u,u-1.));
   /* silk movement: each edge sways a little, highlights travel along it */
   vec4 ph=vec4(0.,1.7,3.1,4.6);
   s+=rip*(.0055*sin(vec4(u*5.3)-t*.45+ph)+.003*sin(vec4(u*11.)+t*.3+ph*2.));
   li*=.84+.16*sin(vec4(u*8.)-t*.55+ph*1.3);
   float val=0.;
   /* translucent body: left wedge between the top edge and the bright lower edge, then faint sheets on the right */
-  float wl=exp(-u/.13);
+  float wl=exp(-max(u,0.)/.13)*ef;
   float vt=(yy-s.x)/max(s.w-s.x,.02);
   float wedge=smoothstep(-.03,.08,vt)*smoothstep(1.06,.9,vt)*(.35+.65*pow(clamp(vt,0.,1.),1.6));
   val+=G.x*(wl*.40+.035*exp(-u/.3))*wedge*(.85+.15*sin(u*6.-t*.3));
   float sheet1=smoothstep(s.x-.004,s.x+.012,yy)*smoothstep(s.y+.012,s.y-.01,yy);        /* top edge .. upper strand */
   float sheet2=smoothstep(s.y-.004,s.y+.012,yy)*smoothstep(s.z+.012,s.z-.01,yy);        /* upper strand .. lower strand */
-  float rt=smoothstep(.3,.5,u);
+  float rt=smoothstep(.3,.5,u)*ef;
   val+=G.x*rt*(.060*sheet1*(.7+.3*sin(u*5.-t*.2))+.085*sheet2*(.6+.4*sin(u*7.+t*.25)));
   /* edge lines: crisp core, soft glow */
   float sig=max(1.5*sc,1.2);
