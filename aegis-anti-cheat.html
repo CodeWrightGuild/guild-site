@@ -42,7 +42,8 @@ h1{font-size:clamp(36px,5.2vw,64px);margin-bottom:16px}
 p{margin-bottom:28px}
 button.btn{font:inherit;font-weight:600;font-size:15px;cursor:pointer;background:transparent}
 dialog.buy{background:transparent;border:0;padding:0;width:min(1240px,96vw);max-height:94vh;overflow:auto;margin:auto;color:#eef2f7}
-dialog.buy::backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(8px)}
+dialog.buy::backdrop{background:rgba(0,0,0,.94)}   /* no backdrop blur: it re-blurred the whole animated page behind on every frame and made this window very laggy */
+body:has(dialog.buy[open]) #bg,body:has(dialog.buy[open]) .hero-logo{visibility:hidden}   /* nothing behind the window needs to keep animating while it is open */
 .buy-wrap{padding:54px 6px 24px}
 .buy-title{text-align:center;font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(24px,3vw,34px);font-weight:600;margin-bottom:24px}
 .buy-x{position:fixed;top:18px;right:22px;z-index:5;background:rgba(8,9,11,.9);border:1px solid #2a323d;color:#c9d1db;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:20px}
@@ -440,10 +441,9 @@ function polyInit(card,t){
     for(j=0;j<m;j++){ var a2=P[E[j][0]], b2=P[E[j][1]], fr=calm?1:ez((tm-2.4-j*(1.5/m))/.7)*(1-ez((tm-7.2-(m-1-j)*(.7/m))/.7));
       if(fr>.001) L.push({a:a2,b:b2,fr:fr,d:(a2.z+b2.z)/2}); }
     L.sort(function(u,v){ return u.d-v.d; });
-    ctx.lineCap='round'; ctx.strokeStyle=col; ctx.shadowColor=col; ctx.shadowBlur=6;
+    ctx.lineCap='round'; ctx.strokeStyle=col;
     for(j=0;j<L.length;j++){ var q=L[j]; ctx.globalAlpha=.35+.65*(q.d+1)/2; ctx.lineWidth=1.3+.9*(q.d+1)/2;
       ctx.beginPath(); ctx.moveTo(q.a.x,q.a.y); ctx.lineTo(q.a.x+(q.b.x-q.a.x)*q.fr,q.a.y+(q.b.y-q.a.y)*q.fr); ctx.stroke(); }
-    ctx.shadowBlur=0;
     for(j=0;j<n;j++) D.push(P[j]); D.sort(function(u,v){ return u.z-v.z; });
     for(j=0;j<n;j++){ var pp=D[j], sz=3.2*pp.pa*pp.r*pp.k; if(sz<=.05) continue; ctx.globalAlpha=.45+.55*(pp.z+1)/2;
       ctx.fillStyle='rgba('+pc.join(',')+','+(.3*pp.r)+')'; ctx.beginPath(); ctx.arc(pp.x,pp.y,sz*2.2,0,6.283); ctx.fill();
@@ -455,8 +455,10 @@ function polyInit(card,t){
 (function(){
   var BUILD=1.2, CYCLE=10-(4.6-BUILD);   /* BUILD = seconds for the points to appear and join up (was 4.6). Lower = faster. */
   var d=document.getElementById('buy'), t0=0, was=false, still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lastF=0;
   function loop(ts){ requestAnimationFrame(loop);
     if(!d||!d.open){ was=false; return; }
+    if(ts-lastF<30) return; lastF=ts;
     if(!was){ was=true; t0=ts; }
     var r=((ts-t0)/1000)%CYCLE, tm=r<BUILD?r*(4.6/BUILD):r+(4.6-BUILD);   /* build phase (points + edges) is squeezed from 4.6s into BUILD seconds */
     for(var i=0;i<POLYS.length;i++) POLYS[i](tm,still); }
