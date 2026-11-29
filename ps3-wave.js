@@ -9,7 +9,7 @@
   if(window.AEGIS_BEDROCK){ var oc=document.getElementById('bg'); if(oc) oc.style.display='none'; return; }
   var c=document.getElementById('bg'); if(!c) return;
   var me=document.currentScript, BASE=me&&me.src?me.src.replace(/[^\/]*(\?.*)?$/,''):'';
-  var GAIN={body:1.7,strands:1,sparkles:.6,ripple:3}, SPEED=1.6, DPR_MAX=1.5;
+  var GAIN={body:1.7,strands:1,sparkles:.6,ripple:3}, SPEED=1.6, DPR_MAX=1, RS=.75, FPS=30;   /* RS = render scale (lower = faster, slightly softer), FPS = frame cap */
   var KA=[
     0.4498,0.6422,0.6422,0.6422,
     0.4335,0.6091,0.6091,0.6091,
@@ -121,10 +121,13 @@ void main(){
   var uR=gl.getUniformLocation(pg,'R'), uT=gl.getUniformLocation(pg,'T'), uG=gl.getUniformLocation(pg,'G'), uA=gl.getUniformLocation(pg,'KA'), uB=gl.getUniformLocation(pg,'KB');
   gl.uniform4fv(uA,new Float32Array(KA)); gl.uniform4fv(uB,new Float32Array(KB));
   var t=(typeof window.__WAVE_T==='number'?window.__WAVE_T:3), last=0;
-  function size(){ var d=Math.min(window.devicePixelRatio||1,DPR_MAX), w=Math.max(2,Math.round(innerWidth*d)), h=Math.max(2,Math.round(innerHeight*d));
+  function size(){ var d=Math.min(window.devicePixelRatio||1,DPR_MAX)*RS, w=Math.max(2,Math.round(innerWidth*d)), h=Math.max(2,Math.round(innerHeight*d));
     c.width=w; c.height=h; gl.viewport(0,0,w,h); gl.uniform2f(uR,w,h); }
   function draw(){ gl.uniform1f(uT,t); gl.uniform4f(uG,GAIN.body,GAIN.strands,GAIN.sparkles,reduce?0:GAIN.ripple); gl.drawArrays(gl.TRIANGLES,0,3); }
-  function loop(ts){ var dt=Math.min((ts-last)/1000,.05); last=ts; if(!document.hidden) t+=dt*SPEED; draw(); requestAnimationFrame(loop); }
+  function loop(ts){ requestAnimationFrame(loop);
+    if(document.hidden||document.querySelector('dialog[open]')){ last=ts; return; }   /* nothing to draw while the tab is hidden or a window (Buy now) covers the page */
+    if(ts-last<1000/FPS-2) return;
+    var dt=Math.min((ts-last)/1000,.1); last=ts; t+=dt*SPEED; draw(); }
   window.__WAVE_GAIN=GAIN;
   size(); addEventListener('resize',function(){ size(); draw(); });
   if(reduce){ draw(); return; }

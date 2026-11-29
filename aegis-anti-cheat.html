@@ -50,9 +50,10 @@ dialog.buy::backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(8px)}
 .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
 .tiers[hidden],.checkout[hidden],.buy-title[hidden],.tier[hidden]{display:none}
 #tiers.solo{grid-template-columns:minmax(280px,380px);justify-content:center}
-.tier.soon h3{font-size:19px;line-height:1.25;padding-right:92px;min-height:48px}
-.tier.soon .pick{opacity:.5;cursor:not-allowed}
-.tier.soon .pick:hover{transform:none;box-shadow:none;background:#eef2f7;border-color:#eef2f7}
+.tier.soon{align-items:center;justify-content:center;text-align:center;min-height:230px}
+.tier.soon .shape{position:static;width:110px;height:110px;margin:0 auto 14px;opacity:1}
+.tier.soon .shape canvas{width:100%;height:100%}
+.tier.soon h3{font-size:21px;margin:0}
 @media (max-width:1020px){.tiers{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.tiers{grid-template-columns:1fr}}
 .tier{display:flex;flex-direction:column;border:1px solid #232a33;border-radius:16px;padding:22px 20px;
@@ -449,7 +450,7 @@ function polyInit(card,t){
       ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(pp.x,pp.y,sz,0,6.283); ctx.fill(); }
     ctx.globalAlpha=1;
   }
-  POLYS.push(draw); draw(5,true);
+  POLYS.push(function(a,b){ if(card.hidden) return; draw(a,b); }); draw(5,true);
 }
 (function(){
   var BUILD=1.2, CYCLE=10-(4.6-BUILD);   /* BUILD = seconds for the points to appear and join up (was 4.6). Lower = faster. */
@@ -476,16 +477,20 @@ function polyInit(card,t){
         +(tip?'<button class="info" type="button" aria-label="More info">i</button><span class="tip" role="tooltip">'+esc(tip)+'</span>':'')
         +'</span><span'+(v==='\u2713'?' class="ok"':'')+'>'+(off?'\u2014':esc(v))+'</span></li>'; }).join('');
     var el=document.createElement('article'); el.className='tier'; el.style.setProperty('--c',t.color);
-    el.innerHTML='<span class="shape" aria-hidden="true"><canvas></canvas></span>'
-      +'<small>'+esc(t.tagline)+'</small><h3>'+(t.soon?'Coming soon | Secrets':esc(t.name))+'</h3><div class="price">'+money(t.price)+'</div>'
-      +'<ul class="rows">'+rows+'</ul><button class="pick" type="button" data-i="'+i+'"'+(t.soon?' disabled':'')+'>'+(t.soon?'Coming soon':'Choose '+esc(t.name))+'</button>';
+    el.innerHTML=t.soon
+      ? '<span class=\"shape\" aria-hidden=\"true\"><canvas></canvas></span><h3>Coming soon | Secrets</h3>'
+      : '<span class=\"shape\" aria-hidden=\"true\"><canvas></canvas></span>'
+      +'<small>'+esc(t.tagline)+'</small><h3>'+esc(t.name)+'</h3><div class=\"price\">'+money(t.price)+'</div>'
+      +'<ul class=\"rows\">'+rows+'</ul><button class=\"pick\" type=\"button\" data-i=\"'+i+'\">Choose '+esc(t.name)+'</button>';
     if(t.soon){ el.classList.add('soon'); el.hidden=true; }
     list.appendChild(el); polyInit(el,t); });
-  list.classList.add('solo');   /* only Starter is on sale for now; typing "secrets" on the page reveals the other cards */
-  (function(){ var buf=''; document.addEventListener('keydown',function(e){
+  var secBuf='';
+  function lockSecrets(){ secBuf=''; list.classList.add('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=true; }); }   /* only Starter is on sale; type "secrets" to reveal the others (hidden again each time the window is opened or closed) */
+  lockSecrets();
+  document.addEventListener('keydown',function(e){
     var t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return; if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1) return;
-    buf=(buf+e.key.toLowerCase()).slice(-7); if(buf==='secrets'){ list.classList.remove('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=false; }); } }); })();
-  function reset(){ stopTrack(); go.textContent='Pay with PayPal'; d.classList.remove('paying'); if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; msg.innerHTML=''; go.hidden=false; email.hidden=false; inv.hidden=!OFFER_INVOICE; gwrap.hidden=false; curWrap.hidden=false; syncAuth();
+    secBuf=(secBuf+e.key.toLowerCase()).slice(-7); if(secBuf==='secrets'){ secBuf=''; list.classList.remove('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=false; }); } });
+  function reset(){ lockSecrets(); stopTrack(); go.textContent='Pay with PayPal'; d.classList.remove('paying'); if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; msg.innerHTML=''; go.hidden=false; email.hidden=false; inv.hidden=!OFFER_INVOICE; gwrap.hidden=false; curWrap.hidden=false; syncAuth();
     ['label','.total'].forEach(function(q){ document.querySelector('#checkout '+q).hidden=false; });
     box.hidden=true; list.hidden=false; ttl.hidden=false;
     document.querySelector('#checkout .sel').hidden=false; document.querySelector('#checkout .back').hidden=false; }
