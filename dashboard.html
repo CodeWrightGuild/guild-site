@@ -474,8 +474,11 @@ a.card-media{text-decoration:none}
       '<div class="agd-title"><small>Your plan</small><h1>' + esc(item ? item.name : x.product) + '</h1>' +
       '<div class="agd-badges">' +
       (trial ? '<span class="tchip" style="--c:var(--accent)"><i></i>Trial</span>' : (x.tier ? '<span class="agd-tier"><i></i>' + esc(x.tier) + ' tier</span>' : '')) +
-      (trial ? '<span class="pill" style="background:var(--accent-soft);color:var(--accent)">Trial &middot; ' + esc(trialDuration(x)) + ' left</span>' : '<span class="pill' + (bad ? ' warn' : '') + '">' + esc(x.status) + '</span></div>' +
-      (t ? '<p class="agd-tag">' + esc(t.def.tagline) + ' &middot; $' + t.def.price + ' plan</p>' : (trial ? '<p class="agd-tag">Trial access &middot; ' + esc(trialDuration(x)) + ' remaining</p>' : '')) + '</div></section>';
+      (trial ? '<span class="pill" style="background:var(--accent-soft);color:var(--accent)">Trial &middot; ' + esc(trialDuration(x)) + ' left</span>' : '<span class="pill' + (bad ? ' warn' : '') + '">' + esc(x.status) + '</span></div>') +
+      (function () {
+        if (t) return '<p class="agd-tag">' + esc(t.def.tagline) + ' &middot; $' + t.def.price + ' plan</p>';
+        return trial ? '<p class="agd-tag">Trial access &middot; ' + esc(trialDuration(x)) + ' remaining</p>' : '';
+      })() + '</div></section>';
 
     if (t) {
       h += '<div class="sec-h"><h2>Your perks</h2><p>What the ' + esc(t.def.name) + ' tier gives you</p></div><div class="agd-grid" style="--c:' + c + '">' +
