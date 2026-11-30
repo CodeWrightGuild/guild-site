@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="transitions.js"></script>
+<script src="tunnels.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e7a4e">
@@ -337,8 +338,20 @@ a.card-media{text-decoration:none}
   function logoHtml(item){ return item && item.logo === 'aegis' ? '<span class="aegis-logo" role="img" aria-label="' + esc(item.name) + ' logo"></span>' : '<span class="avatar" style="border-radius:16px">' + esc((item ? item.name : '?').charAt(0)) + '</span>'; }
   function initLogos(){ if (window.AegisLogo) window.AegisLogo.init(); }
 
+  /* Ensure tunnels.js has finished before we call Tunnels.fetch (it is loaded in <head>, but auth.js
+     may also inject it async — never assume, or the first load() throws on undefined Tunnels). */
+  var tunP = null;
+  function loadTunnels(){
+    if (window.Tunnels) return Promise.resolve();
+    if (!tunP) tunP = new Promise(function (ok, no) {
+      var sc = document.createElement('script');
+      sc.src = 'tunnels.js'; sc.onload = ok; sc.onerror = function () { tunP = null; no(new Error('tunnels.js not found')); };
+      document.head.appendChild(sc);
+    });
+    return tunP;
+  }
   function api(path){
-    return Tunnels.fetch('perks', path, { credential: state.sess.session });
+    return loadTunnels().then(function () { return Tunnels.fetch('perks', path, { credential: state.sess.session }); });
   }
 
   var pollT = 0;
