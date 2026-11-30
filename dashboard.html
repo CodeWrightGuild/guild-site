@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <script src="transitions.js"></script>
-<script src="tunnels.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e7a4e">
@@ -280,7 +279,6 @@ a.card-media{text-decoration:none}
 </div></nav>
 
 <main class="dash"><div class="wrap" id="app" aria-live="polite"><div class="sk" style="min-height:120px"></div></div></main>
-<div id="cw-diag" style="display:none;font:11px/1.5 monospace;padding:6px 10px;margin:8px auto;max-width:920px;border:1px solid #f3c;background:#fffbe6;white-space:pre-wrap;color:#433;border-radius:8px"></div>
 <script src="tunnels.js"></script>
 <script src="aegis-data.js"></script>
 <script src="bedrock-bg.js"></script>
@@ -291,11 +289,13 @@ a.card-media{text-decoration:none}
   var KEY = 'cw-account';
   /* Every product in the catalogue. 'key' is matched (lower-case, letters+digits only) against the product name the server returns. */
   var CATALOGUE = [
+    { key: 'aegisanticheatstarter', name: 'Aegis-Anti-Cheat Starter', url: 'aegis-anti-cheat.html', logo: 'aegis',
+      blurb: 'Starter tier. Every new account automatically gets a free 3-hour trial key.' },
     { key: 'aegis', name: 'Aegis-Anti-Cheat', url: 'aegis-anti-cheat.html', logo: 'aegis',
       blurb: 'Keep your game fair. Spots combat cheats like KillAura and TriggerBot.' }
   ];
   var root = document.getElementById('app');
-  var state = { sess: null, data: null, err: '', loading: false, ticket: 0, view: null, bg: null, note: '' };
+  var state = { sess: null, data: null, err: '', loading: false, ticket: 0, view: null, bg: null };
 
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function acct(){ try { var a = JSON.parse(localStorage.getItem(KEY) || 'null'); return a && a.session ? a : null; } catch (e) { return null; } }
@@ -339,20 +339,8 @@ a.card-media{text-decoration:none}
   function logoHtml(item){ return item && item.logo === 'aegis' ? '<span class="aegis-logo" role="img" aria-label="' + esc(item.name) + ' logo"></span>' : '<span class="avatar" style="border-radius:16px">' + esc((item ? item.name : '?').charAt(0)) + '</span>'; }
   function initLogos(){ if (window.AegisLogo) window.AegisLogo.init(); }
 
-  /* Ensure tunnels.js has finished before we call Tunnels.fetch (it is loaded in <head>, but auth.js
-     may also inject it async — never assume, or the first load() throws on undefined Tunnels). */
-  var tunP = null;
-  function loadTunnels(){
-    if (window.Tunnels) return Promise.resolve();
-    if (!tunP) tunP = new Promise(function (ok, no) {
-      var sc = document.createElement('script');
-      sc.src = 'tunnels.js'; sc.onload = ok; sc.onerror = function () { tunP = null; no(new Error('tunnels.js not found')); };
-      document.head.appendChild(sc);
-    });
-    return tunP;
-  }
   function api(path){
-    return loadTunnels().then(function () { return Tunnels.fetch('perks', path, { credential: state.sess.session }); });
+    return Tunnels.fetch('perks', path, { credential: state.sess.session });
   }
 
   var pollT = 0;
@@ -486,7 +474,7 @@ a.card-media{text-decoration:none}
       '<div class="agd-title"><small>Your plan</small><h1>' + esc(item ? item.name : x.product) + '</h1>' +
       '<div class="agd-badges">' +
       (trial ? '<span class="tchip" style="--c:var(--accent)"><i></i>Trial</span>' : (x.tier ? '<span class="agd-tier"><i></i>' + esc(x.tier) + ' tier</span>' : '')) +
-      (trial ? '<span class="pill" style="background:var(--accent-soft);color:var(--accent)">Trial &middot; ' + esc(trialDuration(x)) + ' left</span>' : '<span class="pill' + (bad ? ' warn' : '') + '">' + esc(x.status) + '</span></div>') +
+      (trial ? '<span class="pill" style="background:var(--accent-soft);color:var(--accent)">Trial &middot; ' + esc(trialDuration(x)) + ' left</span>' : '<span class="pill' + (bad ? ' warn' : '') + '">' + esc(x.status) + '</span></div>' +
       (t ? '<p class="agd-tag">' + esc(t.def.tagline) + ' &middot; $' + t.def.price + ' plan</p>' : (trial ? '<p class="agd-tag">Trial access &middot; ' + esc(trialDuration(x)) + ' remaining</p>' : '')) + '</div></section>';
 
     if (t) {
@@ -590,31 +578,8 @@ a.card-media{text-decoration:none}
   }
   window.addEventListener('cw-auth', sync);
   window.addEventListener('storage', function (e) { if (e.key === KEY) sync(); });
-  function safeSync(){ try { sync(); } catch (e) { root.innerHTML = '<div class="panel"><h2>Dashboard error</h2><p>' + esc(e && e.message || e) + '</p></div>'; } }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safeSync); else safeSync();
-  /* watchdog: if nothing replaced the grey placeholder after 6 s, force a load instead of staying blank */
-  setTimeout(function () { if (root.querySelector('.sk') && !root.querySelector('.hello,.panel')) safeSync(); }, 6000);
+  document.addEventListener('DOMContentLoaded', sync);
   window.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
-
-  /* ---------- self-report: while data is NOT showing, print what the page is actually stuck on ---------- */
-  var diag = document.getElementById('cw-diag');
-  var diagErr = '';
-  window.addEventListener('error', function (e) { diagErr = 'JS error: ' + (e.message || 'unknown'); }, true);
-  window.addEventListener('unhandledrejection', function (e) { diagErr = 'unhandled promise: ' + (e.reason && (e.reason.message || e.reason) || 'unknown'); });
-  setInterval(function () {
-    var d = state.data;
-    var ok = !!d && d.purchases && d.purchases.length > 0;
-    if (ok) { if (diag) diag.style.display = 'none'; return; }        /* data showing: strip hides itself, all is well */
-    if (!diag) return;
-    diag.style.display = 'block';
-    diag.textContent =
-      'session=' + (state.sess ? state.sess.email : 'NONE') +
-      '  loading=' + state.loading +
-      '  err=' + (state.err || '-') +
-      '  purchases=' + (d && d.purchases ? d.purchases.length : '0/none') +
-      '  Tunnels=' + (window.Tunnels ? 'ok' : 'MISSING') +
-      (diagErr ? '\n' + diagErr : '');
-  }, 1500);
 })();
 </script>
 <script src="aegis-logo.js" defer></script>
