@@ -590,7 +590,10 @@ a.card-media{text-decoration:none}
   }
   window.addEventListener('cw-auth', sync);
   window.addEventListener('storage', function (e) { if (e.key === KEY) sync(); });
-  document.addEventListener('DOMContentLoaded', sync);
+  function safeSync(){ try { sync(); } catch (e) { root.innerHTML = '<div class="panel"><h2>Dashboard error</h2><p>' + esc(e && e.message || e) + '</p></div>'; } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safeSync); else safeSync();
+  /* watchdog: if nothing replaced the grey placeholder after 6 s, force a load instead of staying blank */
+  setTimeout(function () { if (root.querySelector('.sk') && !root.querySelector('.hello,.panel')) safeSync(); }, 6000);
   window.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
 
   /* ---------- self-report: while data is NOT showing, print what the page is actually stuck on ---------- */
