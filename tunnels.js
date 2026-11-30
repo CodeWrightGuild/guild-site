@@ -18,7 +18,13 @@
   var POLL_MS = 30000;
   var data = null, listeners = [];
 
-  function okUrl(u) { return typeof u === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(u); }
+  /* https:// tunnel links, plus a local payserver (http://127.0.0.1:3000 / http://localhost:3000) so the
+     dashboard can run straight off the C server with no GitHub Pages or extra host. */
+  function okUrl(u) {
+    return typeof u === 'string'
+      && /^https:\/\/[a-z0-9.-]+$/i.test(u)
+      || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(u);
+  }
   function clean(d) {
     if (!d || !Array.isArray(d.pay) || !Array.isArray(d.perks)) return null;
     return { v: d.v, updated: d.updated, pay: d.pay.filter(okUrl), perks: d.perks.filter(okUrl) };
