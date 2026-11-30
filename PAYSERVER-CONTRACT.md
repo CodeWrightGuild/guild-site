@@ -4,12 +4,13 @@ All routes are POST with JSON, reached via tunnels.json.
 
 | Route | Body | Reply |
 |---|---|---|
-| `/api/create-order` | `{product, tier, credential, currency}` | `{id}` (PayPal order id). Server records the order as `pending`, tied to the account. |
+| `/api/create-order` | `{product, tier, credential, currency, servers?}` | `{id}` (PayPal order id). Server records the order as `pending`, tied to the account. `servers` is optional: number of game servers on the licence (default = the tier's base: 1/2/5/10, max 25). Each server above the base costs extra, computed server-side. |
 | `/api/capture-order` | `{orderID, credential}` | `{status:"COMPLETED", id}`. Credential is used so the licence is assigned to the signed-in account. Capture can also arrive via webhook. |
 | `/api/order-status` | `{credential, orderID}` | `{status, licence?}` |
-| `/api/purchases` | `{credential}` | `{purchases:[{product,tier,date,order,status,licence}]}` |
+| `/api/purchases` | `{credential}` | `{purchases:[{product,tier,date,order,status,licence,servers?,…}]}` — `servers` is the server count on the licence (0/absent on pre-server-count purchases). |
 | `/api/perks` | `{credential}` | `{perks:[{name,value}]}` |
-| `/api/request-invoice` | `{tier, credential, currency}` | `{status:"INVOICE_SENT"}` (optional) |
+| `/api/request-invoice` | `{tier, credential, currency, servers?}` | `{status:"INVOICE_SENT"}` (optional). Same `servers` rules as create-order. |
+| `/api/quote` | (GET) | Per-currency tier prices **plus** `extra_server` and `<tier>_base_servers` per tier, so the site can show the per-server breakdown without doing currency math itself. |
 
 ## Order lifecycle (server side)
 1. `create-order` → store row `pending` (order id, account, tier, currency, amount, product).

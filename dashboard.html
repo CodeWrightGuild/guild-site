@@ -307,10 +307,24 @@ a.card-media{text-decoration:none}
     try { return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(t); } catch (e) { return t.toDateString(); }
   }
   function isTrial(x){
-    return x && (x.status === 'trial' || x.trial_expires);
+    return x && (x.status === 'trial' || x.trial_budget > 0 || x.trial_expires);
   }
   function trialDuration(x){
-    if (!x || !x.trial_expires) return '';
+    if (!x) return '';
+    /* Active-time budget (usage-based): trial_left is seconds remaining */
+    if (typeof x.trial_left === 'number' && x.trial_left >= 0 && x.trial_budget > 0) {
+      var left = Math.floor(x.trial_left);
+      var days = Math.floor(left / 86400);
+      var hours = Math.floor((left % 86400) / 3600);
+      var mins = Math.floor((left % 3600) / 60);
+      var parts = [];
+      if (days > 0) parts.push(days + ' day' + (days === 1 ? '' : 's'));
+      if (hours > 0) parts.push(hours + ' hour' + (hours === 1 ? '' : 's'));
+      if (mins > 0 && days === 0) parts.push(mins + ' min' + (mins === 1 ? '' : 's'));
+      return parts.join(' ') || 'less than a minute';
+    }
+    /* Legacy wall-clock expiry */
+    if (!x.trial_expires) return '';
     var exp = new Date(x.trial_expires.replace(' ', 'T') + 'Z');
     var now = new Date();
     var diff = exp - now;
@@ -328,7 +342,7 @@ a.card-media{text-decoration:none}
     return { product: p.product || p.name || 'Product', tier: p.tier || p.plan || '', date: p.date || p.purchased_at || p.created || '',
              order: p.order || p.order_id || p.id || '', amount: p.amount || '', status: p.status || 'paid',
              licence: p.licence || p.license || p.licence_key || p.key || '',
-             trial_expires: p.trial_expires || '' };
+             trial_expires: p.trial_expires || '', servers: p.servers || 0 };
   }
   function tierDef(x){ return window.AegisData && /aegis/i.test(x.product) ? window.AegisData.tier(x.tier) : null; }
   function tierChip(x){
@@ -426,6 +440,7 @@ a.card-media{text-decoration:none}
         var statusHtml = trial
           ? '<span class="pill" style="background:var(--accent-soft);color:var(--accent)">Trial &middot; ' + esc(trialDuration(x)) + ' left</span>'
           : '<span class="pill' + (bad ? ' warn' : '') + '">' + esc(x.status) + '</span>';
+        var serversHtml = x.servers && x.servers > 0 ? ' &middot; <span class="servers">Servers: ' + esc(x.servers) + '</span>' : '';
         var keyHtml = x.licence
           ? (trial
             ? '<span class="own-key">Trial key <code>' + esc(mask(x.licence)) + '</code> &middot; ' + esc(trialDuration(x)) + ' left</span>'
@@ -434,7 +449,7 @@ a.card-media{text-decoration:none}
           : (bad ? '' : '<span class="own-key wait">Licence key: being issued\u2026</span>');
         return '<button class="own" type="button" data-i="' + i + '"><span class="own-media">' + logoHtml(item) + '</span>' +
           '<span class="own-body"><h3>' + esc(item ? item.name : x.product) + '</h3><span class="own-meta"><span>' +
-          (trial ? '<span class="tchip" style="--c:var(--accent)"><i></i>Trial</span>' : tierChip(x)) + (x.date ? ' &middot; ' + esc(fmtDate(x.date)) : '') + '</span>' +
+          (trial ? '<span class="tchip" style="--c:var(--accent)"><i></i>Trial</span>' : tierChip(x)) + (x.date ? ' &middot; ' + esc(fmtDate(x.date)) : '') + serversHtml + '</span>' +
           statusHtml + '</span>' +
           keyHtml + '</span></button>';
       }).join('') + '</div>';
@@ -509,8 +524,11 @@ a.card-media{text-decoration:none}
       h += '</ul></div>';
     }
     h += '<div class="agd-box"><h3>' + (trial ? 'Trial details' : 'Purchase details') + '</h3><dl class="agd-meta">' +
-      (trial ? '<dt>Trial expires</dt><dd>' + esc(x.trial_expires ? fmtDate(x.trial_expires) + ' (' + trialDuration(x) + ' left)' : 'Unknown') + '</dd>' : '') +
+      (trial && x.trial_budget > 0 && typeof x.trial_left === 'number' && x.trial_left >= 0
+        ? '<dt>Active time left</dt><dd>' + esc(trialDuration(x)) + '</dd>'
+        : (trial ? '<dt>Trial expires</dt><dd>' + esc(x.trial_expires ? fmtDate(x.trial_expires) + ' (' + trialDuration(x) + ' left)' : 'Unknown') + '</dd>' : '')) +
       (!trial && x.tier ? '<dt>Tier</dt><dd>' + esc(x.tier) + '</dd>' : '') +
+      (x.servers && x.servers > 0 ? '<dt>Servers</dt><dd>' + esc(x.servers) + '</dd>' : '') +
       (x.date ? '<dt>' + (trial ? 'Started' : 'Purchased') + '</dt><dd>' + esc(fmtDate(x.date)) + '</dd>' : '') +
       (!trial && x.amount ? '<dt>Paid</dt><dd>' + esc(x.amount) + '</dd>' : '') +
       (x.order ? '<dt>Order ID</dt><dd>' + esc(x.order) + '</dd>' : '') +

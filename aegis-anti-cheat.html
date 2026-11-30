@@ -305,6 +305,11 @@ var STATS_DEFAULT={updated:'',note:'',strengths:[{label:'Strength 2',falseBans:0
           <small class="co-kick">Your order</small>
           <div class="sel"><span id="sel-name"></span><b id="sel-price"></b></div>
           <div class="total"><span id="tot-lab">Total (USD)</span><span id="sel-total"></span></div>
+          <div id="srv-wrap" class="srv-wrap" hidden>
+            <label for="srv">Servers</label>
+            <select id="srv" class="sel" aria-label="Number of servers"></select>
+            <div class="breakdown" id="breakdown"></div>
+          </div>
           <p class="fine">Sign-in is handled by Google (or Discord, GitHub or PayPal where offered), and payment by PayPal, so we never see your passwords or card details. Prices are set in USD and converted at live exchange rates (with a small conversion margin); PayPal shows the exact amount before you pay. Card payments are available at PayPal without a PayPal account.</p>
         </aside>
         <div class="co-main">
@@ -359,10 +364,10 @@ var TIERS=[
 ];
 /* Row = [label, [4 values], optional [4 small tags shown in brackets after the label], optional [4 hover explanations]] */
 var FEATURES=[
-  ['Servers per licence',['1 server','2 servers','5 servers','10 servers'],[],['Servers per licence: how many separate game servers (for example Server 1 and Server 2 behind one proxy) can run Aegis with the same licence key at the same time. Need more servers? Move up a tier.',
-    'Servers per licence: how many separate game servers (for example Server 1 and Server 2 behind one proxy) can run Aegis with the same licence key at the same time. Need more servers? Move up a tier.',
-    'Servers per licence: how many separate game servers (for example Server 1 and Server 2 behind one proxy) can run Aegis with the same licence key at the same time. Need more servers? Move up a tier.',
-    'Servers per licence: how many separate game servers (for example Server 1 and Server 2 behind one proxy) can run Aegis with the same licence key at the same time. This is the highest limit, built for networks.']],
+  ['Servers per licence',['1 server included','2 servers included','5 servers included','10 servers included'],['+$15 ea.','+$15 ea.','+$15 ea.','+$15 ea.'],['Each tier includes a base number of servers. Add more for +$15 per extra server (max 25). Starter includes 1 server — need 3 servers? That\'s +$30 on top of the Starter price.',
+    'Each tier includes a base number of servers. Add more for +$15 per extra server (max 25). Standard includes 2 servers — need 4 servers? That\'s +$30 on top of the Standard price.',
+    'Each tier includes a base number of servers. Add more for +$15 per extra server (max 25). Plus includes 5 servers — need 8 servers? That\'s +$45 on top of the Plus price.',
+    'Each tier includes a base number of servers. Add more for +$15 per extra server (max 25). Network includes 10 servers — need 15 servers? That\'s +$75 on top of the Network price.']],
   ['Full detection, all cheats',['\u2713','\u2713','\u2713','\u2713'],['60s','45s','30s','Instant'],['Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Starter, a verdict arrives within about 60 seconds of the suspicious behaviour, so a cheater can keep playing for up to a minute before action is taken.',
     'Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Standard, a verdict arrives within about 45 seconds of the suspicious behaviour.',
     'Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Plus, a verdict arrives within about 30 seconds of the suspicious behaviour, so cheaters are dealt with quickly.',
@@ -548,6 +553,29 @@ function polyInit(card,t){
     payFetch('/api/quote').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(o){ Q=o.prices; var keep=curSel.value||CURRENCY, names=null; try{ names=new Intl.DisplayNames(undefined,{type:'currency'}); }catch(e){}
       curSel.innerHTML=''; Object.keys(Q).forEach(function(c){ var op=document.createElement('option'); op.value=c; var n=''; try{ n=names?names.of(c):''; }catch(e){} op.textContent=c+(n?' - '+n:''); curSel.appendChild(op); });
       var pick_=wantCur||keep; curSel.value=Q[pick_]?pick_:'USD'; wantCur=''; showPrice(); }).catch(function(){}); }
+  /* Server-count pricing: each tier has a base, extra servers cost extra_server cents */
+  var BASE_SERVERS={'Starter':1,'Standard':2,'Plus':5,'Network':10};
+  function showPrice(){
+    var t=TIERS[cur]; if(!t) return; var c=curSel.value, a=Q&&Q[c]&&Q[c][t.name], txt=a?fmtc(a,c):money(t.price);
+    selPrice.textContent=txt; selTotal.textContent=txt; totLab.textContent='Total ('+(a?c:'USD')+')';
+    /* populate and show server selector if quote has extra_server */
+    if(Q&&Q[c]&&Q[c].extra_server){
+      var base=BASE_SERVERS[t.name]||1, max=25, sel=document.getElementById('srv'), wrap=document.getElementById('srv-wrap'), bd=document.getElementById('breakdown');
+      sel.innerHTML=''; for(var n=base;n<=max;n++){ var o=document.createElement('option'); o.value=n; o.textContent=n+' server'+(n===1?'':'s'); sel.appendChild(o); }
+      sel.value=base; wrap.hidden=false; updateBreakdown(t.name, base, c);
+      if(!sel.dataset.bound){ sel.addEventListener('change',function(){ updateBreakdown(t.name, +sel.value, curSel.value); }); sel.dataset.bound='1'; }
+    }else{ document.getElementById('srv-wrap').hidden=true; }
+  }
+  function updateBreakdown(tier, nservers, cur){
+    var base=BASE_SERVERS[tier]||1, extra=nservers-base, bd=document.getElementById('breakdown');
+    if(extra<=0){ bd.innerHTML='<span class="fine">Includes '+base+' server'+(base===1?'':'s')+'.</span>'; return; }
+    var tierPrice=Q&&Q[cur]&&Q[cur][tier], extraPrice=Q&&Q[cur]&&Q[cur].extra_server;
+    if(!tierPrice||!extraPrice) return;
+    var total=parseFloat(tierPrice)+extra*parseFloat(extraPrice);
+    bd.innerHTML='<span class="fine">Base: '+fmtc(tierPrice,cur)+' ('+base+' server'+(base===1?'':'s')+') + '+extra+' extra server'+(extra===1?'':'s')+' × '+fmtc(extraPrice,cur)+' = <b>'+fmtc(total.toFixed(2),cur)+'</b></span>';
+    document.getElementById('sel-total').textContent=fmtc(total.toFixed(2),cur);
+    document.getElementById('tot-lab').textContent='Total ('+cur+')';
+  }
   curSel.addEventListener('change',function(){ showPrice(); if(cred&&btns){ closeBtns(); startPay(); } });
   function closeBtns(){ if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; }
   function hideForm(){ stopTrack(); pp.innerHTML=''; pp.hidden=true; go.hidden=true; inv.hidden=true; gwrap.hidden=true; gout.hidden=true; curWrap.hidden=true;
@@ -615,7 +643,8 @@ function polyInit(card,t){
         style:{layout:'vertical',color:'gold',shape:'rect',label:'paypal',height:48,tagline:false},
         createOrder:function(data,a){
           msg.textContent='';
-          return payFetch('/api/create-order',{method:'POST',headers:JH,body:JSON.stringify({product:'Aegis-Anti-Cheat',tier:t.name,credential:cred,currency:curSel.value})})
+          var srv=+document.getElementById('srv').value;
+          return payFetch('/api/create-order',{method:'POST',headers:JH,body:JSON.stringify({product:'Aegis-Anti-Cheat',tier:t.name,credential:cred,currency:curSel.value,servers:srv})})
             .then(function(r){ if(r.status===401){ expired=true; throw new Error('signin'); } if(!r.ok) throw new Error('order'); return r.json(); }).then(function(o){ return o.id; }); },
         onApprove:function(data,a){
           var id=data.orderID;
@@ -634,7 +663,7 @@ function polyInit(card,t){
     if(!cred){ msg.textContent='Please sign in first.'; return; }
     if(PAYPAL_CLIENT_ID.indexOf('YOUR_')===0||!API_BASE){ msg.innerHTML='Online checkout is not switched on yet. Please <a href="mailto:hello@codewrightguild.com?subject='+encodeURIComponent('Aegis-Anti-Cheat '+t.name)+'">email us</a> to buy.'; return; }
     go.disabled=true; inv.disabled=true; msg.textContent='Sending your PayPal invoice\u2026';
-    payFetch('/api/request-invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tier:t.name,credential:cred,currency:curSel.value})})
+    payFetch('/api/request-invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tier:t.name,credential:cred,currency:curSel.value,servers:+document.getElementById('srv').value})})
       .then(function(r){ if(r.status===401){ cred=''; syncAuth(); showLogin(); throw new Error('signin'); } if(!r.ok) throw new Error('invoice'); return r.json(); })
       .then(function(o){ if(o.status!=='INVOICE_SENT') throw new Error('status');
         finish('<b style="color:#fff;font-size:18px">Invoice sent \u2014 check your email</b><br>PayPal has emailed an invoice for Aegis-Anti-Cheat \u2014 '+esc(t.name)+' to '+esc(addr)+'. Open it and pay on paypal.com (with PayPal, or by card without an account). Once it is paid we will email you the payment details, then your licence and next steps.'); })
