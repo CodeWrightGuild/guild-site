@@ -160,6 +160,13 @@ dialog.buy{color-scheme:dark;scrollbar-width:thin;scrollbar-color:#2a323d transp
 .rows .info:hover,.rows .info:focus{color:var(--c);border-color:var(--c);outline:0}
 .rows .tip{display:none;position:absolute;left:0;right:0;top:calc(100% - 4px);z-index:20;padding:10px 12px;border-radius:10px;border:1px solid var(--c);background:#0b0e12;color:#c9d1db;font-size:12px;line-height:1.5;box-shadow:0 12px 30px -10px #000}
 .rows .info:hover+.tip,.rows .info:focus+.tip{display:block}
+/* per-card server-count stepper on the "Servers per licence" row */
+.step{display:inline-flex;align-items:center;gap:7px;margin-left:6px}
+.step-b{width:21px;height:21px;padding:0;border-radius:6px;border:1px solid #3a444f;background:transparent;color:#c9d1db;font:600 14px/1 "Iowan Old Style",Georgia,serif;cursor:pointer;display:inline-grid;place-items:center;transition:.14s;flex:none}
+.step-b:hover:not(:disabled){border-color:var(--c);color:var(--c);transform:scale(1.08)}
+.step-b:disabled{opacity:.25;cursor:default}
+.step-n{font-family:"Iowan Old Style",Georgia,serif;font-size:19px;font-weight:600;min-width:16px;text-align:center;color:#eef2f7}
+.step-add{font-size:11.5px;font-weight:700;color:var(--c);letter-spacing:.02em}
 .pick:hover{box-shadow:0 8px 28px -10px var(--c);background:var(--c);border-color:var(--c)}
 .st-meta{font-size:12.5px;color:#6f7a88;text-align:center;margin-top:6px}
 
@@ -477,17 +484,29 @@ function polyInit(card,t){
       email=document.getElementById('buyer-email'), btns=null, sdkP={}, Q=null, wantCur='', curSel=document.getElementById('cur'), curWrap=document.getElementById('cur-wrap'), selPrice=document.getElementById('sel-price'), selTotal=document.getElementById('sel-total'), totLab=document.getElementById('tot-lab'), cred='', expired=false;
   function money(v){ return '$'+v.toFixed(2).replace('.00',''); }
   function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  /* Server-count pricing (defined before the cards so the row-0 stepper can build against these):
+     each tier has a base allotment, extra servers cost the per-server price, cap at MAX_SERVERS. */
+  var BASE_SERVERS={'Starter':1,'Standard':2,'Plus':5,'Network':10};
+  var MAX_SERVERS=25;
+  var FALLBACK_EXTRA_USD=5;   /* USD price of one extra server, used only when the quote API is unreachable */
+  var cardServers=[BASE_SERVERS[TIERS[0].name]||1];   /* the count chosen on each card; carries into the checkout dialog */
   TIERS.forEach(function(t,i){
+    var base=BASE_SERVERS[t.name]||1;
     var rows=FEATURES.map(function(f){ var v=f[1][i], off=(v===''), tg=f[2]&&f[2][i], tip=f[3]&&f[3][i];
+      var val='<span'+(v==='✓'?' class="ok"':'')+'>'+(off?'—':esc(v))+'</span>';
+      if(f[0]==='Servers per licence'&&!off){
+        cardServers[i]=base;
+        val='<span class="step" role="group" aria-label="Number of servers"><button type="button" class="step-b dec" data-i="'+i+'" aria-label="Fewer servers"'+(base<=1?' disabled':'')+'>−</button><span class="step-n" data-cnt="'+i+'">'+base+'</span><button type="button" class="step-b inc" data-i="'+i+'" aria-label="More servers"'+(base>=MAX_SERVERS?' disabled':'')+'>+</button><em class="step-add">+$'+FALLBACK_EXTRA_USD+' ea.</em></span>';
+      }
       return '<li'+(off?' class="off"':'')+'><span class="lab">'+f[0]
         +(tg&&!off?' <em class="tag">('+esc(tg)+')</em>':'')
         +(tip?'<button class="info" type="button" aria-label="More info">i</button><span class="tip" role="tooltip">'+esc(tip)+'</span>':'')
-        +'</span><span'+(v==='\u2713'?' class="ok"':'')+'>'+(off?'\u2014':esc(v))+'</span></li>'; }).join('');
+        +'</span>'+val+'</li>'; }).join('');
     var el=document.createElement('article'); el.className='tier'; el.style.setProperty('--c',t.color);
     el.innerHTML=t.soon
       ? '<span class=\"shape\" aria-hidden=\"true\"><canvas></canvas></span><h3>Coming soon | Secrets</h3>'
       : '<span class=\"shape\" aria-hidden=\"true\"><canvas></canvas></span>'
-      +'<small>'+esc(t.tagline)+'</small><h3>'+esc(t.name)+'</h3><div class=\"price\">'+money(t.price)+'</div>'
+      +'<small>'+esc(t.tagline)+'</small><h3>'+esc(t.name)+'</h3><div class=\"price\" data-price=\"'+i+'\">'+money(t.price)+'</div>'
       +'<ul class=\"rows\">'+rows+'</ul><button class=\"pick\" type=\"button\" data-i=\"'+i+'\">Choose '+esc(t.name)+'</button>';
     if(t.soon){ el.classList.add('soon'); el.hidden=true; }
     list.appendChild(el); polyInit(el,t); });
@@ -553,34 +572,33 @@ function polyInit(card,t){
     payFetch('/api/quote').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(o){ Q=o.prices; var keep=curSel.value||CURRENCY, names=null; try{ names=new Intl.DisplayNames(undefined,{type:'currency'}); }catch(e){}
       curSel.innerHTML=''; Object.keys(Q).forEach(function(c){ var op=document.createElement('option'); op.value=c; var n=''; try{ n=names?names.of(c):''; }catch(e){} op.textContent=c+(n?' - '+n:''); curSel.appendChild(op); });
       var pick_=wantCur||keep; curSel.value=Q[pick_]?pick_:'USD'; wantCur=''; showPrice(); }).catch(function(){}); }
-  /* Server-count pricing: each tier has a base, extra servers cost extra_server cents.
-     The selector is always available so the customer can pick a server count BEFORE paying;
-     when the live quote API is unreachable we fall back to a USD estimate so the breakdown still works. */
-  var BASE_SERVERS={'Starter':1,'Standard':2,'Plus':5,'Network':10};
-  var MAX_SERVERS=25;
-  var FALLBACK_EXTRA_USD=5;   /* USD price of one extra server, used only when the quote API has no price */
-  function extraFor(tier, cur){ var e=(Q&&Q[cur]&&Q[cur].extra_server)?Q[cur].extra_server:null; return e!=null?{v:parseFloat(e),cur:cur}:{v:FALLBACK_EXTRA_USD,cur:'USD'}; }
+  /* Server-count pricing: the selector is always available so the customer can pick a server
+     count BEFORE paying; when the live quote API is unreachable the breakdown uses a USD estimate.
+     (BASE_SERVERS / MAX_SERVERS / FALLBACK_EXTRA_USD are defined up top, before the cards render.) */
   function showPrice(){
     var t=TIERS[cur]; if(!t) return; var c=curSel.value, a=Q&&Q[c]&&Q[c][t.name], txt=a?fmtc(a,c):money(t.price);
     selPrice.textContent=txt; selTotal.textContent=txt; totLab.textContent='Total ('+(a?c:'USD')+')';
-    /* always populate + show the server selector, defaulting to the tier's base count */
-    var base=BASE_SERVERS[t.name]||1, sel=document.getElementById('srv'), wrap=document.getElementById('srv-wrap');
+    /* always populate + show the server selector; start from the count already picked on the card */
+    var base=BASE_SERVERS[t.name]||1, start=Math.min(MAX_SERVERS,Math.max(base,cardServers[cur]||base));
+    var sel=document.getElementById('srv'), wrap=document.getElementById('srv-wrap');
     sel.innerHTML=''; for(var n=base;n<=MAX_SERVERS;n++){ var o=document.createElement('option'); o.value=n; o.textContent=n+' server'+(n===1?'':'s'); sel.appendChild(o); }
-    if(!sel.value||+sel.value<base) sel.value=base;
-    wrap.hidden=false; updateBreakdown(t.name, +sel.value, c);
-    if(!sel.dataset.bound){ sel.addEventListener('change',function(){ updateBreakdown(t.name, +sel.value, curSel.value); }); sel.dataset.bound='1'; }
+    sel.value=start;
+    wrap.hidden=false; updateBreakdown(t.name, start, c);
+    if(!sel.dataset.bound){ sel.addEventListener('change',function(){ var nv=+sel.value; cardServers[cur]=nv; var cn=document.querySelectorAll('[data-cnt="'+cur+'"]'); if(cn[0]) cn[0].textContent=nv; updateBreakdown(t.name,nv,curSel.value); }); sel.dataset.bound='1'; }
   }
   function updateBreakdown(tier, nservers, cur){
     var base=BASE_SERVERS[tier]||1, extra=Math.max(0,nservers-base), bd=document.getElementById('breakdown');
-    var ex=extraFor(tier,cur), ecur=ex.cur, ecents=ex.v;
-    if(extra<=0){ bd.innerHTML='<span class="fine">Includes '+base+' server'+(base===1?'':'s')+(ecur!='USD'?' at '+ecur:'')+'.</span>'; return; }
-    var tierPrice=Q&&Q[cur]&&Q[cur][tier];
-    var tierUsd=tierPrice?parseFloat(tierPrice):TIERS.filter(function(x){return x.name==tier;})[0].price;
-    var totalUsd=tierUsd+extra*ecents;
-    var totalStr=ecur!='USD'?fmtc(totalUsd.toFixed(2),ecur):money(totalUsd);
-    bd.innerHTML='<span class="fine">Base: '+money(tierUsd)+' ('+base+' server'+(base===1?'':'s')+') + '+extra+' extra × $'+ecents+'.00 = <b>'+totalStr+'</b></span>';
+    if(extra<=0){ bd.innerHTML='<span class="fine">Includes '+base+' server'+(base===1?'':'s')+'.</span>'; return; }
+    /* If a live quote for the chosen currency exists, use its tier price + its extra-server price (same currency, no mixing).
+       Only fall back to the hardcoded USD estimate when the quote API is unreachable. */
+    var tp=Q&&Q[cur]&&Q[cur][tier], xp=Q&&Q[cur]&&Q[cur].extra_server;
+    var tierP, extraP, ucur, note='';
+    if(tp&&xp){ tierP=parseFloat(tp); extraP=parseFloat(xp); ucur=cur; }
+    else { tierP=TIERS.filter(function(x){return x.name==tier;})[0].price; extraP=FALLBACK_EXTRA_USD; ucur='USD'; note=' (estimate)'; }
+    var total=tierP+extra*extraP, totalStr=fmtc(total.toFixed(2),ucur);
+    bd.innerHTML='<span class="fine">Base: '+fmtc(tierP,ucur)+' ('+base+' server'+(base===1?'':'s')+') + '+extra+' extra × '+fmtc(extraP,ucur)+' = <b>'+totalStr+'</b>'+note+'</span>';
     document.getElementById('sel-total').textContent=totalStr;
-    document.getElementById('tot-lab').textContent='Total ('+(ecur!='USD'?ecur:'USD')+')';
+    document.getElementById('tot-lab').textContent='Total ('+ucur+')'+(note?' · USD':'');
   }
   curSel.addEventListener('change',function(){ showPrice(); if(cred&&btns){ closeBtns(); startPay(); } });
   function closeBtns(){ if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; }
@@ -677,7 +695,13 @@ function polyInit(card,t){
   }
   inv.addEventListener('click',sendInvoice);
   document.getElementById('buy-open').addEventListener('click',function(){ reset(); d.showModal(); });
-  list.addEventListener('click',function(e){ var b=e.target.closest('.pick'); if(b) pick(+b.dataset.i); });
+  list.addEventListener('click',function(e){ var b=e.target.closest('.pick'); if(b) pick(+b.dataset.i);
+    var st=e.target.closest('.step-b'); if(!st) return; var i=+st.dataset.i, base=BASE_SERVERS[TIERS[i].name]||1, d=st.classList.contains('inc')?1:-1;
+    cardServers[i]=Math.min(MAX_SERVERS,Math.max(base,(cardServers[i]||base)+d));
+    var n=list.querySelectorAll('[data-cnt="'+i+'"]'); if(n[0]) n[0].textContent=cardServers[i];
+    var pe=document.querySelector('.price[data-price="'+i+'"]'); if(pe){ var extra=Math.max(0,cardServers[i]-base); pe.textContent=money(TIERS[i].price+extra*FALLBACK_EXTRA_USD); }
+    var dn=st.parentElement.querySelector('.step-b.dec'); if(dn) dn.disabled=cardServers[i]<=base;
+    var up=st.parentElement.querySelector('.step-b.inc'); if(up) up.disabled=cardServers[i]>=MAX_SERVERS; });
   d.querySelector('.back').addEventListener('click',reset);
   go.addEventListener('click',startPay);
   d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('.buy-x')) d.close(); });
