@@ -364,10 +364,10 @@ var TIERS=[
 ];
 /* Row = [label, [4 values], optional [4 small tags shown in brackets after the label], optional [4 hover explanations]] */
 var FEATURES=[
-  ['Servers per licence',['1 server included','2 servers included','5 servers included','10 servers included'],['+$15 ea.','+$15 ea.','+$15 ea.','+$15 ea.'],['Each tier includes a base number of servers. Add more for +$15 per extra server (max 25). Starter includes 1 server — need 3 servers? That\'s +$30 on top of the Starter price.',
-    'Each tier includes a base number of servers. Add more for +$15 per extra server (max 25). Standard includes 2 servers — need 4 servers? That\'s +$30 on top of the Standard price.',
-    'Each tier includes a base number of servers. Add more for +$15 per extra server (max 25). Plus includes 5 servers — need 8 servers? That\'s +$45 on top of the Plus price.',
-    'Each tier includes a base number of servers. Add more for +$15 per extra server (max 25). Network includes 10 servers — need 15 servers? That\'s +$75 on top of the Network price.']],
+  ['Servers per licence',['1 server included','2 servers included','5 servers included','10 servers included'],['+$5 ea.','+$5 ea.','+$5 ea.','+$5 ea.'],['Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Starter includes 1 server — need 3 servers? That\'s +$10 on top of the Starter price.',
+    'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Standard includes 2 servers — need 4 servers? That\'s +$10 on top of the Standard price.',
+    'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Plus includes 5 servers — need 8 servers? That\'s +$15 on top of the Plus price.',
+    'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Network includes 10 servers — need 15 servers? That\'s +$25 on top of the Network price.']],
   ['Full detection, all cheats',['\u2713','\u2713','\u2713','\u2713'],['60s','45s','30s','Instant'],['Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Starter, a verdict arrives within about 60 seconds of the suspicious behaviour, so a cheater can keep playing for up to a minute before action is taken.',
     'Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Standard, a verdict arrives within about 45 seconds of the suspicious behaviour.',
     'Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Plus, a verdict arrives within about 30 seconds of the suspicious behaviour, so cheaters are dealt with quickly.',
@@ -553,28 +553,34 @@ function polyInit(card,t){
     payFetch('/api/quote').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(o){ Q=o.prices; var keep=curSel.value||CURRENCY, names=null; try{ names=new Intl.DisplayNames(undefined,{type:'currency'}); }catch(e){}
       curSel.innerHTML=''; Object.keys(Q).forEach(function(c){ var op=document.createElement('option'); op.value=c; var n=''; try{ n=names?names.of(c):''; }catch(e){} op.textContent=c+(n?' - '+n:''); curSel.appendChild(op); });
       var pick_=wantCur||keep; curSel.value=Q[pick_]?pick_:'USD'; wantCur=''; showPrice(); }).catch(function(){}); }
-  /* Server-count pricing: each tier has a base, extra servers cost extra_server cents */
+  /* Server-count pricing: each tier has a base, extra servers cost extra_server cents.
+     The selector is always available so the customer can pick a server count BEFORE paying;
+     when the live quote API is unreachable we fall back to a USD estimate so the breakdown still works. */
   var BASE_SERVERS={'Starter':1,'Standard':2,'Plus':5,'Network':10};
+  var MAX_SERVERS=25;
+  var FALLBACK_EXTRA_USD=5;   /* USD price of one extra server, used only when the quote API has no price */
+  function extraFor(tier, cur){ var e=(Q&&Q[cur]&&Q[cur].extra_server)?Q[cur].extra_server:null; return e!=null?{v:parseFloat(e),cur:cur}:{v:FALLBACK_EXTRA_USD,cur:'USD'}; }
   function showPrice(){
     var t=TIERS[cur]; if(!t) return; var c=curSel.value, a=Q&&Q[c]&&Q[c][t.name], txt=a?fmtc(a,c):money(t.price);
     selPrice.textContent=txt; selTotal.textContent=txt; totLab.textContent='Total ('+(a?c:'USD')+')';
-    /* populate and show server selector if quote has extra_server */
-    if(Q&&Q[c]&&Q[c].extra_server){
-      var base=BASE_SERVERS[t.name]||1, max=25, sel=document.getElementById('srv'), wrap=document.getElementById('srv-wrap'), bd=document.getElementById('breakdown');
-      sel.innerHTML=''; for(var n=base;n<=max;n++){ var o=document.createElement('option'); o.value=n; o.textContent=n+' server'+(n===1?'':'s'); sel.appendChild(o); }
-      sel.value=base; wrap.hidden=false; updateBreakdown(t.name, base, c);
-      if(!sel.dataset.bound){ sel.addEventListener('change',function(){ updateBreakdown(t.name, +sel.value, curSel.value); }); sel.dataset.bound='1'; }
-    }else{ document.getElementById('srv-wrap').hidden=true; }
+    /* always populate + show the server selector, defaulting to the tier's base count */
+    var base=BASE_SERVERS[t.name]||1, sel=document.getElementById('srv'), wrap=document.getElementById('srv-wrap');
+    sel.innerHTML=''; for(var n=base;n<=MAX_SERVERS;n++){ var o=document.createElement('option'); o.value=n; o.textContent=n+' server'+(n===1?'':'s'); sel.appendChild(o); }
+    if(!sel.value||+sel.value<base) sel.value=base;
+    wrap.hidden=false; updateBreakdown(t.name, +sel.value, c);
+    if(!sel.dataset.bound){ sel.addEventListener('change',function(){ updateBreakdown(t.name, +sel.value, curSel.value); }); sel.dataset.bound='1'; }
   }
   function updateBreakdown(tier, nservers, cur){
-    var base=BASE_SERVERS[tier]||1, extra=nservers-base, bd=document.getElementById('breakdown');
-    if(extra<=0){ bd.innerHTML='<span class="fine">Includes '+base+' server'+(base===1?'':'s')+'.</span>'; return; }
-    var tierPrice=Q&&Q[cur]&&Q[cur][tier], extraPrice=Q&&Q[cur]&&Q[cur].extra_server;
-    if(!tierPrice||!extraPrice) return;
-    var total=parseFloat(tierPrice)+extra*parseFloat(extraPrice);
-    bd.innerHTML='<span class="fine">Base: '+fmtc(tierPrice,cur)+' ('+base+' server'+(base===1?'':'s')+') + '+extra+' extra server'+(extra===1?'':'s')+' × '+fmtc(extraPrice,cur)+' = <b>'+fmtc(total.toFixed(2),cur)+'</b></span>';
-    document.getElementById('sel-total').textContent=fmtc(total.toFixed(2),cur);
-    document.getElementById('tot-lab').textContent='Total ('+cur+')';
+    var base=BASE_SERVERS[tier]||1, extra=Math.max(0,nservers-base), bd=document.getElementById('breakdown');
+    var ex=extraFor(tier,cur), ecur=ex.cur, ecents=ex.v;
+    if(extra<=0){ bd.innerHTML='<span class="fine">Includes '+base+' server'+(base===1?'':'s')+(ecur!='USD'?' at '+ecur:'')+'.</span>'; return; }
+    var tierPrice=Q&&Q[cur]&&Q[cur][tier];
+    var tierUsd=tierPrice?parseFloat(tierPrice):TIERS.filter(function(x){return x.name==tier;})[0].price;
+    var totalUsd=tierUsd+extra*ecents;
+    var totalStr=ecur!='USD'?fmtc(totalUsd.toFixed(2),ecur):money(totalUsd);
+    bd.innerHTML='<span class="fine">Base: '+money(tierUsd)+' ('+base+' server'+(base===1?'':'s')+') + '+extra+' extra × $'+ecents+'.00 = <b>'+totalStr+'</b></span>';
+    document.getElementById('sel-total').textContent=totalStr;
+    document.getElementById('tot-lab').textContent='Total ('+(ecur!='USD'?ecur:'USD')+')';
   }
   curSel.addEventListener('change',function(){ showPrice(); if(cred&&btns){ closeBtns(); startPay(); } });
   function closeBtns(){ if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; }

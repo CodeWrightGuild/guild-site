@@ -34,7 +34,7 @@
     }
   ];
   var FEATURES = [
-    ["Servers per licence",["1 server included","2 servers included","5 servers included","10 servers included"],["+$15 ea.","+$15 ea.","+$15 ea.","+$15 ea."]],
+    ["Servers per licence",["1 server included","2 servers included","5 servers included","10 servers included"],["+$5 ea.","+$5 ea.","+$5 ea.","+$5 ea."]],
     ["Full detection, all cheats",["✓","✓","✓","✓"],["60s","45s","30s","Instant"]],
     ["Alert-only and auto-punish modes",["✓","✓","✓","✓"],[]],
     ["Sensitivity presets and thresholds",["✓","✓","✓","✓"],[]],
