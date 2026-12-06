@@ -217,6 +217,31 @@ dialog.buy.paying .checkout{max-width:none;margin:0;padding:26px 28px 30px;borde
 .checkout [hidden]{display:none!important}
 .checkout .msg a.dashgo{color:#05080b;text-decoration:none}
 .checkout .msg p{font-size:14.5px;line-height:1.55;color:#aab3bf;margin:12px 0 0}
+
+/* ===== checkout quantity, detection-speed picker and order summary ===== */
+input.step-n{width:46px;text-align:center;font:600 17px/1 "Iowan Old Style",Georgia,serif;color:#eef2f7;background:#0b0e12;border:1px solid #3a444f;border-radius:6px;padding:3px 0;-moz-appearance:textfield;appearance:textfield}
+input.step-n:focus{outline:0;border-color:var(--c)}
+input.step-n::-webkit-outer-spin-button,input.step-n::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rows li.wrapit{flex-wrap:wrap}
+.rows li.wrapit .seg{flex-basis:100%;text-align:left;margin-top:8px}
+.seg{display:flex;gap:6px}
+.seg-b{flex:1;font:inherit;font-size:12.5px;font-weight:600;padding:7px 4px;border-radius:9px;border:1px solid #2a323d;background:transparent;color:#c9d1db;cursor:pointer;line-height:1.25;transition:.14s}
+.seg-b em{display:block;font-style:normal;font-size:10.5px;font-weight:500;color:#8d97a5}
+.seg-b:hover{border-color:var(--c)}
+.seg-b.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.seg-b.on em{color:var(--c)}
+.why{margin:0 0 16px;font-size:12.5px;color:#8d97a5}
+.why summary{cursor:pointer;color:#c9d1db;list-style:none}
+.why summary::-webkit-details-marker{display:none}
+.why summary::before{content:"+ ";color:var(--c)}
+.why[open] summary::before{content:"− "}
+.why p{margin:8px 0 0;line-height:1.55;font-size:12.5px;color:#8d97a5}
+.co-lines{list-style:none;margin:0 0 8px}
+.co-lines li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #161b22;font-size:14px;color:#aab3bf}
+.co-lines li b{font-weight:600;color:#eef2f7;text-align:right}
+.co-sum .total b{font-family:"Iowan Old Style",Georgia,serif;font-size:24px;color:#fff}
+.checkout #cur-wrap{margin-bottom:6px}
+
 </style></head>
 <body>
 <script>var BEDROCK_BG=false;   /* false = the PS3 black silk wave (ps3-wave.js), true = the animated Bedrock background */
@@ -306,28 +331,18 @@ var STATS_DEFAULT={updated:'',note:'',strengths:[{label:'Strength 2',falseBans:0
     <h2 class="buy-title" id="buy-title">Aegis-Anti-Cheat &mdash; choose your tier</h2>
     <div id="tiers" class="tiers"></div>
     <div id="checkout" class="checkout" hidden>
-      <button class="back" type="button">&larr; Change tier</button>
+      <button class="back" type="button">&larr; Change plan</button>
       <div class="co-grid">
         <aside class="co-sum">
           <small class="co-kick">Your order</small>
-          <div class="sel"><span id="sel-name"></span><b id="sel-price"></b></div>
-          <div class="total"><span id="tot-lab">Total (USD)</span><span id="sel-total"></span></div>
-          <div id="srv-wrap" class="srv-wrap" hidden>
-            <label for="srv">Servers</label>
-            <select id="srv" class="sel" aria-label="Number of servers"></select>
-            <div class="breakdown" id="breakdown"></div>
-          </div>
-          <p class="fine">Sign-in is handled by Google (or Discord, GitHub or PayPal where offered), and payment by PayPal, so we never see your passwords or card details. Prices are set in USD and converted at live exchange rates (with a small conversion margin); PayPal shows the exact amount before you pay. Card payments are available at PayPal without a PayPal account.</p>
+          <div class="sel"><span id="sel-name"></span></div>
+          <ul class="co-lines" id="co-lines"></ul>
+          <div class="total"><span id="tot-lab">Total (USD)</span><b id="sel-total"></b></div>
+          <p class="fine">Payment is handled by PayPal, so we never see your card details. Prices are set in USD and converted at live exchange rates (with a small conversion margin); PayPal shows the exact amount before you pay. Card payments may be available through PayPal without a PayPal account.</p>
         </aside>
         <div class="co-main">
-          <label for="buyer-email">Your account (your licence is tied to this account; we email it to its verified address). You choose how to pay inside PayPal's own window, so your PayPal login does not have to match this email.</label>
-          <input id="buyer-email" type="email" readonly tabindex="-1" placeholder="Sign in below">
-          <div id="g-wrap"><div id="g-btn"></div></div>
-          <button class="out" id="g-out" type="button" hidden>Not you? Use a different account</button>
           <div id="cur-wrap"><label for="cur">Pay in</label><select id="cur"><option value="USD">USD</option></select></div>
-          <button class="go" id="go" type="button">Pay with PayPal</button>
           <div id="pp" hidden></div>
-          <button class="go alt" id="inv" type="button" hidden style="display:none">Email me a PayPal invoice instead</button>
           <p class="msg" id="msg" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -375,10 +390,10 @@ var FEATURES=[
     'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Standard includes 2 servers — need 4 servers? That\'s +$10 on top of the Standard price.',
     'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Plus includes 5 servers — need 8 servers? That\'s +$15 on top of the Plus price.',
     'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Network includes 10 servers — need 15 servers? That\'s +$25 on top of the Network price.']],
-  ['Full detection, all cheats',['\u2713','\u2713','\u2713','\u2713'],['60s','45s','30s','Instant'],['Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Starter, a verdict arrives within about 60 seconds of the suspicious behaviour, so a cheater can keep playing for up to a minute before action is taken.',
-    'Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Standard, a verdict arrives within about 45 seconds of the suspicious behaviour.',
-    'Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Plus, a verdict arrives within about 30 seconds of the suspicious behaviour, so cheaters are dealt with quickly.',
-    'Detection time: how long Aegis takes to come back with a verdict on whether a player should be banned or not. On Network, the verdict is instant: the player is judged the moment the behaviour is seen, so a cheater is stopped almost immediately.']],
+  ['Full detection, all cheats',['✓','✓','✓','✓'],['60s','45s','30s','Instant'],['Detection time: how long Aegis takes to reach a verdict on a player. It watches a short stretch of play to build enough evidence instead of judging a single swing. Starter includes a verdict in about 60 seconds. Optional faster windows are +$10 for 30s and +$20 for 15s.',
+    'Detection time: how long Aegis takes to reach a verdict on a player. Standard includes about 45 seconds. Optional faster windows are +$10 for 20s and +$20 for 10s.',
+    'Detection time: how long Aegis takes to reach a verdict on a player. Plus includes about 30 seconds. Optional faster windows are +$10 for 15s and +$20 for 8s.',
+    'Detection time: how long Aegis takes to reach a verdict on a player. Network is configured for an instant verdict.']],
   ['Alert-only and auto-punish modes',['\u2713','\u2713','\u2713','\u2713'],[],['Alert-only mode only notifies your staff when someone is flagged and leaves the decision to a human. Auto-punish mode lets Aegis act on its own, for example by kicking or banning the player. You can pick whichever suits your server.',
     'Alert-only mode only notifies your staff when someone is flagged and leaves the decision to a human. Auto-punish mode lets Aegis act on its own, for example by kicking or banning the player. You can pick whichever suits your server.',
     'Alert-only mode only notifies your staff when someone is flagged and leaves the decision to a human. Auto-punish mode lets Aegis act on its own, for example by kicking or banning the player. You can pick whichever suits your server.',
@@ -480,234 +495,142 @@ function polyInit(card,t){
 (function(){
   var d=document.getElementById('buy'); if(!d||!d.showModal) return;
   var list=document.getElementById('tiers'), box=document.getElementById('checkout'), ttl=document.getElementById('buy-title'),
-      pp=document.getElementById('pp'), msg=document.getElementById('msg'), go=document.getElementById('go'), inv=document.getElementById('inv'), gbtn=document.getElementById('g-btn'), gwrap=document.getElementById('g-wrap'), gout=document.getElementById('g-out'),
-      email=document.getElementById('buyer-email'), btns=null, sdkP={}, Q=null, wantCur='', curSel=document.getElementById('cur'), curWrap=document.getElementById('cur-wrap'), selPrice=document.getElementById('sel-price'), selTotal=document.getElementById('sel-total'), totLab=document.getElementById('tot-lab'), cred='', expired=false;
+      pp=document.getElementById('pp'), msg=document.getElementById('msg'), lines=document.getElementById('co-lines'),
+      curSel=document.getElementById('cur'), selTotal=document.getElementById('sel-total'), totLab=document.getElementById('tot-lab'), selName=document.getElementById('sel-name');
+  var btns=null, sdkP={}, Q=null, cur=-1, claim='';
   function money(v){ return '$'+v.toFixed(2).replace('.00',''); }
   function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
-  /* Server-count pricing (defined before the cards so the row-0 stepper can build against these):
-     each tier has a base allotment, extra servers cost the per-server price, cap at MAX_SERVERS. */
-  var BASE_SERVERS={'Starter':1,'Standard':2,'Plus':5,'Network':10};
-  var MAX_SERVERS=25;
-  var FALLBACK_EXTRA_USD=5;   /* USD price of one extra server, used only when the quote API is unreachable */
-  var cardServers=[BASE_SERVERS[TIERS[0].name]||1];   /* the count chosen on each card; carries into the checkout dialog */
+  /* Display values only. Point.c validates and calculates every actual charge. */
+  var BASE_SERVERS={'Starter':1,'Standard':2,'Plus':5,'Network':10}, MAX_SERVERS=25, FALLBACK_EXTRA_USD=5;
+  var SPEEDS={
+    'Starter': [{s:60,add:0},{s:30,add:10},{s:15,add:20}],
+    'Standard':[{s:45,add:0},{s:20,add:10},{s:10,add:20}],
+    'Plus':    [{s:30,add:0},{s:15,add:10},{s:8,add:20}],
+    'Network': [{s:0,add:0}]
+  };
+  var WHY='Aegis should not make a ban decision from one swing: a legitimate player can land a lucky hit or have a short unusual streak. A detection window lets it evaluate a sequence of behaviour before reaching a verdict. Shorter windows provide less evidence per verdict, so they should only be offered if the anti-cheat really supports and has been tested at those intervals.';
+  function speedLabel(s){ return s?s+'s':'Instant'; }
+  function opts(i){ return SPEEDS[TIERS[i].name]||[{s:60,add:0}]; }
+  function minSrv(i){ return Math.max(1,BASE_SERVERS[TIERS[i].name]||1); }
+  var S=TIERS.map(function(t,i){ return {n:minSrv(i),sp:0}; });
+  function clampN(i,v){ v=parseInt(v,10); if(!isFinite(v)) v=minSrv(i); return Math.min(MAX_SERVERS,Math.max(minSrv(i),v)); }
+  function speedOf(i){ return opts(i)[S[i].sp]||opts(i)[0]; }
+  function parts(i){ var t=TIERS[i], ex=Math.max(0,S[i].n-minSrv(i)); return {base:t.price,ex:ex,exUsd:ex*FALLBACK_EXTRA_USD,spUsd:speedOf(i).add}; }
+  function usd(i){ var p=parts(i); return p.base+p.exUsd+p.spUsd; }
   TIERS.forEach(function(t,i){
-    var base=BASE_SERVERS[t.name]||1;
-    var rows=FEATURES.map(function(f){ var v=f[1][i], off=(v===''), tg=f[2]&&f[2][i], tip=f[3]&&f[3][i];
-      var val='<span'+(v==='✓'?' class="ok"':'')+'>'+(off?'—':esc(v))+'</span>';
+    var rows=FEATURES.map(function(f){ var v=f[1][i], off=(v===''), tg=f[2]&&f[2][i], tip=f[3]&&f[3][i], val='<span'+(v==='✓'?' class="ok"':'')+'>'+(off?'—':esc(v))+'</span>', wrap='', isSpeed=f[0]==='Full detection, all cheats';
       if(f[0]==='Servers per licence'&&!off){
-        cardServers[i]=base;
-        val='<span class="step" role="group" aria-label="Number of servers"><button type="button" class="step-b dec" data-i="'+i+'" aria-label="Fewer servers"'+(base<=1?' disabled':'')+'>−</button><span class="step-n" data-cnt="'+i+'">'+base+'</span><button type="button" class="step-b inc" data-i="'+i+'" aria-label="More servers"'+(base>=MAX_SERVERS?' disabled':'')+'>+</button><em class="step-add">+$'+FALLBACK_EXTRA_USD+' ea.</em></span>';
+        val='<span class="step" role="group" aria-label="Number of servers"><button type="button" class="step-b dec" data-i="'+i+'" aria-label="Fewer servers">−</button>'
+          +'<input class="step-n" type="number" inputmode="numeric" min="'+minSrv(i)+'" max="'+MAX_SERVERS+'" step="1" value="'+S[i].n+'" data-cnt="'+i+'" aria-label="Number of servers">'
+          +'<button type="button" class="step-b inc" data-i="'+i+'" aria-label="More servers">+</button><em class="step-add">+$'+FALLBACK_EXTRA_USD+' ea.</em></span>';
       }
-      return '<li'+(off?' class="off"':'')+'><span class="lab">'+f[0]
-        +(tg&&!off?' <em class="tag">('+esc(tg)+')</em>':'')
+      if(isSpeed&&!off&&opts(i).length>1){
+        wrap=' wrapit';
+        val='<span class="seg" role="group" aria-label="Detection speed">'+opts(i).map(function(o,k){ return '<button type="button" class="seg-b'+(k===0?' on':'')+'" data-i="'+i+'" data-k="'+k+'">'+speedLabel(o.s)+(o.add?'<em>+$'+o.add+'</em>':'<em>included</em>')+'</button>'; }).join('')+'</span>';
+      }
+      return '<li class="'+(off?'off':'')+wrap+'"><span class="lab">'+f[0]
+        +(tg&&!off?' <em class="tag"'+(isSpeed?' data-speedtag="'+i+'"':'')+'>('+esc(tg)+')</em>':'')
         +(tip?'<button class="info" type="button" aria-label="More info">i</button><span class="tip" role="tooltip">'+esc(tip)+'</span>':'')
         +'</span>'+val+'</li>'; }).join('');
+    var why=opts(i).length>1?'<details class="why"><summary>Why isn’t detection instant?</summary><p>'+esc(WHY)+'</p></details>':'';
     var el=document.createElement('article'); el.className='tier'; el.style.setProperty('--c',t.color);
     el.innerHTML=t.soon
-      ? '<span class=\"shape\" aria-hidden=\"true\"><canvas></canvas></span><h3>Coming soon | Secrets</h3>'
-      : '<span class=\"shape\" aria-hidden=\"true\"><canvas></canvas></span>'
-      +'<small>'+esc(t.tagline)+'</small><h3>'+esc(t.name)+'</h3><div class=\"price\" data-price=\"'+i+'\">'+money(t.price)+'</div>'
-      +'<ul class=\"rows\">'+rows+'</ul><button class=\"pick\" type=\"button\" data-i=\"'+i+'\">Choose '+esc(t.name)+'</button>';
+      ? '<span class="shape" aria-hidden="true"><canvas></canvas></span><h3>Coming soon | Secrets</h3>'
+      : '<span class="shape" aria-hidden="true"><canvas></canvas></span>'
+      +'<small>'+esc(t.tagline)+'</small><h3>'+esc(t.name)+'</h3><div class="price" data-price="'+i+'">'+money(t.price)+'</div>'
+      +'<ul class="rows">'+rows+'</ul>'+why+'<button class="pick" type="button" data-i="'+i+'">Choose '+esc(t.name)+'</button>';
     if(t.soon){ el.classList.add('soon'); el.hidden=true; }
-    list.appendChild(el); polyInit(el,t); });
+    list.appendChild(el); polyInit(el,t);
+  });
+  function paint(i){
+    var s=S[i], pe=list.querySelector('[data-price="'+i+'"]'), ne=list.querySelector('[data-cnt="'+i+'"]'), dn=list.querySelector('.step-b.dec[data-i="'+i+'"]'), up=list.querySelector('.step-b.inc[data-i="'+i+'"]'), tg=list.querySelector('[data-speedtag="'+i+'"]');
+    if(pe) pe.textContent=money(usd(i)); if(ne) ne.value=s.n;
+    if(dn) dn.disabled=s.n<=minSrv(i); if(up) up.disabled=s.n>=MAX_SERVERS;
+    [].forEach.call(list.querySelectorAll('.seg-b[data-i="'+i+'"]'),function(b){ b.classList.toggle('on',+b.dataset.k===s.sp); });
+    if(tg) tg.textContent='('+speedLabel(speedOf(i).s)+')';
+  }
+  TIERS.forEach(function(t,i){ paint(i); });
+  list.addEventListener('click',function(e){
+    var p=e.target.closest('.pick'); if(p){ pick(+p.dataset.i); return; }
+    var b=e.target.closest('.step-b'); if(b){ var i=+b.dataset.i; S[i].n=clampN(i,S[i].n+(b.classList.contains('inc')?1:-1)); paint(i); return; }
+    var g=e.target.closest('.seg-b'); if(g){ var j=+g.dataset.i; S[j].sp=+g.dataset.k; paint(j); }
+  });
+  list.addEventListener('change',function(e){ var n=e.target.closest&&e.target.closest('.step-n'); if(!n) return; var i=+n.dataset.cnt; S[i].n=clampN(i,n.value); paint(i); });
   var secBuf='';
-  function lockSecrets(){ secBuf=''; list.classList.add('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=true; }); }   /* only Starter is on sale; type "secrets" to reveal the others (hidden again each time the window is opened or closed) */
+  function lockSecrets(){ secBuf=''; list.classList.add('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=true; }); }
   lockSecrets();
-  document.addEventListener('keydown',function(e){
-    var t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return; if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1) return;
-    secBuf=(secBuf+e.key.toLowerCase()).slice(-7); if(secBuf==='secrets'){ secBuf=''; list.classList.remove('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=false; }); } });
-  function reset(){ lockSecrets(); stopTrack(); go.textContent='Pay with PayPal'; d.classList.remove('paying'); if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; msg.innerHTML=''; go.hidden=false; email.hidden=false; inv.hidden=!OFFER_INVOICE; gwrap.hidden=false; curWrap.hidden=false; syncAuth();
-    ['label','.total'].forEach(function(q){ document.querySelector('#checkout '+q).hidden=false; });
-    box.hidden=true; list.hidden=false; ttl.hidden=false;
-    document.querySelector('#checkout .sel').hidden=false; document.querySelector('#checkout .back').hidden=false; }
-  /* ---- Discord sign-in (Discord's own page; we only ever receive a token, never a password) ---- */
-  function syncAuth(){ var ok=!!cred; go.disabled=!ok; inv.disabled=!ok; curSel.disabled=false; email.value=ok?email.value:''; gbtn.hidden=ok; gout.hidden=!ok; }
-  function redirectUri(){ return location.origin+location.pathname; }
-  function rnd(){ var a=new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a,function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
-  function joinLink(){ return /^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(DISCORD_INVITE)?'<br><a href="'+DISCORD_INVITE+'" target="_blank" rel="noopener" style="color:#34e0b8">Join our Discord</a> for support and updates.':''; }
-  /* ---- Google sign-in (Google Identity Services). Google gives the browser a signed ID token (a JWT); the payment server verifies it and returns our own session + the verified email ---- */
-  function completeLogin(prov,val){ msg.textContent='Signing you in\u2026';
-    payFetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:prov,value:val})},'perks').then(function(r){ if(!r.ok) throw {status:r.status}; return r.json(); }).then(function(o){ cred=o.session; email.value=o.email; msg.textContent=''; syncAuth(); startPay(); }).catch(function(e){ msg.textContent=loginError(e); syncAuth(); }); }
-  var gsiP=null, gsiInit=false;
-  function loadGsi(){ if(window.google&&google.accounts&&google.accounts.id) return Promise.resolve();
-    if(!gsiP) gsiP=new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true; sc.defer=true;
-      sc.onload=function(){ ok(); }; sc.onerror=function(){ gsiP=null; no(); }; document.head.appendChild(sc); });
-    return gsiP; }
-  function onGoogle(resp){ if(!resp||!resp.credential){ msg.textContent='Google sign-in was cancelled.'; return; } completeLogin('google',resp.credential); }
-  function renderGoogle(host){
-    loadGsi().then(function(){
-      if(!gsiInit){ google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle,auto_select:false,cancel_on_tap_outside:true}); gsiInit=true; }
-      var w=Math.max(200,Math.min(400,Math.round(gbtn.clientWidth||320)));
-      google.accounts.id.renderButton(host,{type:'standard',theme:'filled_black',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:w});
-    }).catch(function(){ host.innerHTML='<p>Could not load Google sign-in. Check your connection or ad-blocker and try again.</p>'; }); }
-  function startLogin(prov){ var st=rnd(), r=encodeURIComponent(redirectUri()), url;
-    try{ sessionStorage.setItem('aeg_state',st); sessionStorage.setItem('aeg_prov',prov); sessionStorage.setItem('aeg_tier',String(cur)); sessionStorage.setItem('aeg_cur',curSel.value); }catch(e){ msg.textContent='Your browser is blocking storage that sign-in needs. Allow it and try again.'; return; }
-    if(prov==='discord') url='https://discord.com/oauth2/authorize?client_id='+encodeURIComponent(DISCORD_CLIENT_ID)+'&response_type=token&scope='+encodeURIComponent('identify email')+'&redirect_uri='+r+'&state='+st;
-    else if(prov==='github') url='https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(GITHUB_CLIENT_ID)+'&scope='+encodeURIComponent('user:email')+'&redirect_uri='+r+'&state='+st;
-    else url='https://www.'+(PAYPAL_MODE==='live'?'':'sandbox.')+'paypal.com/signin/authorize?flowEntry=static&client_id='+encodeURIComponent(PAYPAL_CLIENT_ID)+'&response_type=code&scope='+encodeURIComponent('openid email')+'&redirect_uri='+r+'&state='+st;
-    location.href=url; }
-  function showLogin(){ gbtn.innerHTML=''; var opts=[], gOn=GOOGLE_CLIENT_ID.indexOf('YOUR_')!==0;
-    if(gOn){ var gh=document.createElement('div'); gh.id='g-host'; gh.style.cssText='margin:0 0 8px;min-height:44px'; gbtn.appendChild(gh); renderGoogle(gh); }
-    if(DISCORD_CLIENT_ID.indexOf('YOUR_')!==0) opts.push(['discord','Continue with Discord','#5865F2']);
-    if(GITHUB_CLIENT_ID.indexOf('YOUR_')!==0) opts.push(['github','Continue with GitHub','#24292f']);
-    if(PAYPAL_LOGIN&&PAYPAL_CLIENT_ID.indexOf('YOUR_')!==0) opts.push(['paypal','Continue with PayPal','#0070ba']);
-   
-    if(!opts.length&&!gOn){ gbtn.innerHTML='<p>Sign-in is not switched on yet.</p>'; return; }
-    opts.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='go'; b.style.cssText='background:'+o[2]+';color:#fff;border-color:'+o[2]+';margin:0 0 8px'; b.textContent=o[1]; b.addEventListener('click',function(){ startLogin(o[0]); }); gbtn.appendChild(b); }); }
-  gout.addEventListener('click',function(){ cred=''; email.value=''; try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){} syncAuth(); showLogin(); });
-  /* coming back from Discord (token in the # part) or GitHub / PayPal (a one-time code in the ? part) */
-  function takeReturn(){ var q=new URLSearchParams(location.search), h=new URLSearchParams(location.hash.replace(/^#/,'')), st=q.get('state')||h.get('state')||''; if(!st) return;
-    var saved='', prov='', ti=-1; try{ saved=sessionStorage.getItem('aeg_state')||''; prov=sessionStorage.getItem('aeg_prov')||''; ti=parseInt(sessionStorage.getItem('aeg_tier'),10); wantCur=sessionStorage.getItem('aeg_cur')||''; ['aeg_state','aeg_prov','aeg_tier','aeg_cur'].forEach(function(k){ sessionStorage.removeItem(k); }); }catch(e){}
-    if(!saved||st!==saved) return;      /* not a sign-in we started */
-    var val=prov==='discord'?h.get('access_token'):q.get('code'); history.replaceState(null,'',location.pathname);
-    reset(); d.showModal(); if(!(ti>=0&&ti<TIERS.length)) ti=0; pick(ti);
-    if(!val){ msg.textContent='Sign-in was cancelled.'; return; }
-    completeLogin(prov,val); }
-  /* ---- currencies: the server owns the prices and exchange rates; this is display only ---- */
+  document.addEventListener('keydown',function(e){ var t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return; if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1) return; secBuf=(secBuf+e.key.toLowerCase()).slice(-7); if(secBuf==='secrets'){ secBuf=''; list.classList.remove('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=false; }); } });
+  function closeBtns(){ if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; }
+  function reset(){ lockSecrets(); stopTrack(); d.classList.remove('paying'); closeBtns(); msg.textContent=''; box.hidden=true; list.hidden=false; ttl.hidden=false; claim=''; }
   function dec(c){ return /^(HUF|JPY|TWD)$/.test(c)?0:2; }
   function fmtc(a,c){ try{ return new Intl.NumberFormat(undefined,{style:'currency',currency:c,minimumFractionDigits:dec(c),maximumFractionDigits:dec(c)}).format(parseFloat(a)); }catch(e){ return a+' '+c; } }
-  function showPrice(){ var t=TIERS[cur]; if(!t) return; var c=curSel.value, a=Q&&Q[c]&&Q[c][t.name], txt=a?fmtc(a,c):money(t.price);
-    selPrice.textContent=txt; selTotal.textContent=txt; totLab.textContent='Total ('+(a?c:'USD')+')'; }
-  function loadQuote(){ if(Q||!API_BASE) return;
-    payFetch('/api/quote').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(o){ Q=o.prices; var keep=curSel.value||CURRENCY, names=null; try{ names=new Intl.DisplayNames(undefined,{type:'currency'}); }catch(e){}
-      curSel.innerHTML=''; Object.keys(Q).forEach(function(c){ var op=document.createElement('option'); op.value=c; var n=''; try{ n=names?names.of(c):''; }catch(e){} op.textContent=c+(n?' - '+n:''); curSel.appendChild(op); });
-      var pick_=wantCur||keep; curSel.value=Q[pick_]?pick_:'USD'; wantCur=''; showPrice(); }).catch(function(){}); }
-  /* Server-count pricing: the selector is always available so the customer can pick a server
-     count BEFORE paying; when the live quote API is unreachable the breakdown uses a USD estimate.
-     (BASE_SERVERS / MAX_SERVERS / FALLBACK_EXTRA_USD are defined up top, before the cards render.) */
   function showPrice(){
-    var t=TIERS[cur]; if(!t) return; var c=curSel.value, a=Q&&Q[c]&&Q[c][t.name], txt=a?fmtc(a,c):money(t.price);
-    selPrice.textContent=txt; selTotal.textContent=txt; totLab.textContent='Total ('+(a?c:'USD')+')';
-    /* always populate + show the server selector; start from the count already picked on the card */
-    var base=BASE_SERVERS[t.name]||1, start=Math.min(MAX_SERVERS,Math.max(base,cardServers[cur]||base));
-    var sel=document.getElementById('srv'), wrap=document.getElementById('srv-wrap');
-    sel.innerHTML=''; for(var n=base;n<=MAX_SERVERS;n++){ var o=document.createElement('option'); o.value=n; o.textContent=n+' server'+(n===1?'':'s'); sel.appendChild(o); }
-    sel.value=start;
-    wrap.hidden=false; updateBreakdown(t.name, start, c);
-    if(!sel.dataset.bound){ sel.addEventListener('change',function(){ var nv=+sel.value; cardServers[cur]=nv; var cn=document.querySelectorAll('[data-cnt="'+cur+'"]'); if(cn[0]) cn[0].textContent=nv; updateBreakdown(t.name,nv,curSel.value); }); sel.dataset.bound='1'; }
+    var t=TIERS[cur]; if(!t) return; var c=curSel.value, p=parts(cur), total=usd(cur), q=Q&&Q[c]&&parseFloat(Q[c][t.name]), rate=(q&&c!=='USD')?q/t.price:1, uc=(q||c==='USD')?c:'USD';
+    function f(v){ return uc==='USD'?money(v):fmtc((v*rate).toFixed(dec(uc)),uc); }
+    selName.textContent='Aegis-Anti-Cheat — '+t.name;
+    lines.innerHTML='<li><span>'+t.name+' plan</span><b>'+f(p.base)+'</b></li>'
+      +'<li><span>Servers</span><b>'+S[cur].n+(p.ex?' ('+p.ex+' extra × '+f(FALLBACK_EXTRA_USD)+')':'')+'</b></li>'
+      +'<li><span>Detection</span><b>'+(speedOf(cur).s?'within '+speedOf(cur).s+'s':'Instant')+(p.spUsd?' (+'+f(p.spUsd)+')':'')+'</b></li>';
+    selTotal.textContent=f(total); totLab.textContent='Total ('+uc+')'+(uc!==c?' · estimate':'');
   }
-  function updateBreakdown(tier, nservers, cur){
-    var base=BASE_SERVERS[tier]||1, extra=Math.max(0,nservers-base), bd=document.getElementById('breakdown');
-    if(extra<=0){ bd.innerHTML='<span class="fine">Includes '+base+' server'+(base===1?'':'s')+'.</span>'; return; }
-    /* If a live quote for the chosen currency exists, use its tier price + its extra-server price (same currency, no mixing).
-       Only fall back to the hardcoded USD estimate when the quote API is unreachable. */
-    var tp=Q&&Q[cur]&&Q[cur][tier], xp=Q&&Q[cur]&&Q[cur].extra_server;
-    var tierP, extraP, ucur, note='';
-    if(tp&&xp){ tierP=parseFloat(tp); extraP=parseFloat(xp); ucur=cur; }
-    else { tierP=TIERS.filter(function(x){return x.name==tier;})[0].price; extraP=FALLBACK_EXTRA_USD; ucur='USD'; note=' (estimate)'; }
-    var total=tierP+extra*extraP, totalStr=fmtc(total.toFixed(2),ucur);
-    bd.innerHTML='<span class="fine">Base: '+fmtc(tierP,ucur)+' ('+base+' server'+(base===1?'':'s')+') + '+extra+' extra × '+fmtc(extraP,ucur)+' = <b>'+totalStr+'</b>'+note+'</span>';
-    document.getElementById('sel-total').textContent=totalStr;
-    document.getElementById('tot-lab').textContent='Total ('+ucur+')'+(note?' · USD':'');
-  }
-  curSel.addEventListener('change',function(){ showPrice(); if(cred&&btns){ closeBtns(); startPay(); } });
-  function closeBtns(){ if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; }
-  function hideForm(){ stopTrack(); pp.innerHTML=''; pp.hidden=true; go.hidden=true; inv.hidden=true; gwrap.hidden=true; gout.hidden=true; curWrap.hidden=true;
-    document.querySelector('#checkout .sel').hidden=true; document.querySelector('#checkout .back').hidden=true;
-    document.querySelector('#checkout .total').hidden=true; document.querySelector('#checkout label').hidden=true; email.hidden=true; }
-  function finish(html){ hideForm(); msg.innerHTML=html+joinLink(); }
-  function sdk(c){ var ns='pp'+c; if(window[ns]) return Promise.resolve(window[ns]);
-    if(!sdkP[c]) sdkP[c]=new Promise(function(ok,no){ var sc=document.createElement('script');
-      sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(PAYPAL_CLIENT_ID)+'&currency='+c+'&intent=capture'; sc.setAttribute('data-namespace',ns);
-      sc.onload=function(){ ok(window[ns]); }; sc.onerror=function(){ sdkP[c]=null; no(); }; document.head.appendChild(sc); });
-    return sdkP[c]; }
-  var cur=-1;
-  function pick(i){ cur=i; var t=TIERS[i];
-    list.hidden=true; ttl.hidden=true; box.hidden=false; d.classList.add('paying'); d.scrollTop=0; pp.innerHTML=''; pp.hidden=true; msg.innerHTML='';
-    go.hidden=false; inv.hidden=!OFFER_INVOICE; gwrap.hidden=false; syncAuth(); if(!cred) showLogin();
-    document.getElementById('sel-name').textContent='Aegis-Anti-Cheat \u2014 '+t.name+'';
-    loadQuote(); showPrice(); if(cred) startPay(); }
-  var JH={'Content-Type':'application/json'};
-  var PAID=/^(paid|complete|completed|captured|active|issued|licen[cs]ed|success)/i, FAILED=/(fail|denied|declin|cancel|refund|revers|void|expire|dispute)/i;
+  function loadQuote(){ if(Q) return; payFetch('/api/quote').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(o){ Q=o.prices; var keep=curSel.value||CURRENCY, names=null; try{ names=new Intl.DisplayNames(undefined,{type:'currency'}); }catch(e){}
+      curSel.innerHTML=''; Object.keys(Q).forEach(function(c){ var op=document.createElement('option'); op.value=c; var n=''; try{ n=names?names.of(c):''; }catch(e){} op.textContent=c+(n?' - '+n:''); curSel.appendChild(op); });
+      curSel.value=Q[keep]?keep:'USD'; showPrice(); }).catch(function(){ msg.textContent='Live currency rates are temporarily unavailable. You can still pay in USD.'; }); }
+  function sdk(c){ var ns='pp'+c; if(window[ns]) return Promise.resolve(window[ns]); if(!sdkP[c]) sdkP[c]=new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(PAYPAL_CLIENT_ID)+'&currency='+c+'&intent=capture'; sc.setAttribute('data-namespace',ns); sc.onload=function(){ ok(window[ns]); }; sc.onerror=function(){ sdkP[c]=null; no(); }; document.head.appendChild(sc); }); return sdkP[c]; }
+  function pick(i){ cur=i; list.hidden=true; ttl.hidden=true; box.hidden=false; d.classList.add('paying'); d.scrollTop=0; closeBtns(); msg.textContent=''; loadQuote(); showPrice(); startPay(); }
+  var JH={'Content-Type':'application/json'}, PAID=/^(paid|complete|completed|captured|active|issued|licen[cs]ed|success)/i, FAILED=/(fail|denied|declin|cancel|refund|revers|void|expire|dispute)/i;
   function setPending(o){ try{ if(o) localStorage.setItem('cw-pending',JSON.stringify(o)); else localStorage.removeItem('cw-pending'); }catch(e){} }
   function pickLic(p){ return p&&(p.licence||p.license||p.licence_key||p.license_key||p.key)||''; }
-  /* The pay server owns the order: it records it when it is created, waits until PayPal says it is paid, then adds the licence key.
-     We ask it (POST /api/order-status); if that route does not exist yet we read /api/purchases and find the order there. */
-  function viaPurchases(id){
-    return payFetch('/api/purchases',{method:'POST',headers:JH,body:JSON.stringify({credential:cred})},'perks')
-      .then(function(r){ if(r.status===401) throw {auth:1}; if(!r.ok) throw {}; return r.json(); })
-      .then(function(o){ var l=o.purchases||[]; for(var i=l.length-1;i>=0;i--){ var q=l[i]; if(String(q.order||q.order_id||q.id||'')===id) return {status:q.status||'pending',licence:pickLic(q)}; } return {status:'pending',licence:''}; }); }
-  function checkOrder(id){
-    return payFetch('/api/order-status',{method:'POST',headers:JH,body:JSON.stringify({credential:cred,orderID:id})},'perks')
-      .then(function(r){ if(r.status===401) throw {auth:1}; if(r.status===404||r.status===405) return viaPurchases(id); if(!r.ok) throw {}; return r.json(); })
+  function checkOrder(id){ return payFetch('/api/order-status',{method:'POST',headers:JH,body:JSON.stringify({credential:claim,orderID:id})},'perks')
+      .then(function(r){ if(r.status===401) throw {auth:1}; if(r.status===404||r.status===405) return {status:'pending',licence:''}; if(!r.ok) throw {}; return r.json(); })
       .then(function(o){ return {status:String(o.status||'pending'),licence:pickLic(o)}; }); }
   var trk=null;
   function stopTrack(){ if(trk){ clearTimeout(trk.t); trk.dead=true; trk=null; } }
-  function steps(a,b,c){ function li(st,txt){ return '<li class="'+st+'"><i>'+(st==='done'?'✓':st==='bad'?'!':'')+'</i><span>'+txt+'</span></li>'; }
-    return '<ul class="trk">'+li(a[0],a[1])+li(b[0],b[1])+li(c[0],c[1])+'</ul>'; }
-  function track(id,t,addr,captured){
-    stopTrack(); hideForm(); var T=trk={dead:false,t:0,n:0,t0:Date.now()}; setPending({order:id,tier:t.name,product:'Aegis-Anti-Cheat',ts:Date.now()});
-    function draw(stage,extra){
-      var head='<b style="color:#fff;font-size:18px">'+(stage===3?'You’re all set — thank you!':stage===9?'We could not confirm this payment':'Payment received — thank you!')+'</b><br>Order ID: '+esc(id)+' · Aegis-Anti-Cheat — '+esc(t.name);
-      var body=stage===9?steps(['done','Order sent to PayPal'],['bad','Payment could not be confirmed'],['','Licence issued'])
-        :steps(['done','Order sent to the Codewright server'],stage>=2?['done','Payment confirmed by PayPal']:['now','Waiting for PayPal to confirm your payment…'],stage>=3?['done','Licence issued']:stage>=2?['now','Adding your licence key…']:['','Licence issued']);
-      msg.innerHTML=head+body+(extra||'')+joinLink(); }
-    function done(lic){ setPending(null);
-      draw(3,(lic?'<div class="lic"><code id="lic-k">'+esc(lic)+'</code><button type="button" id="lic-c">Copy</button></div>':'')
-        +'<p>Your licence and perks are saved to your account'+(addr?' ('+esc(addr)+')':'')+'. Your licence is saved to your account and will appear on your dashboard immediately.</p><a class="dashgo" href="dashboard.html">Open my dashboard &rarr;</a>');
-      var c=document.getElementById('lic-c'); if(c) c.addEventListener('click',function(){ (navigator.clipboard?navigator.clipboard.writeText(lic):Promise.reject()).then(function(){ c.textContent='Copied'; },function(){ c.textContent='Press Ctrl+C'; }); }); }
-    function tick(){ if(T.dead) return; T.n++; var late=Date.now()-T.t0>30*60*1000;
-      checkOrder(id).then(function(o){ if(T.dead) return;
-        if(FAILED.test(o.status)){ setPending(null); draw(9,'<p>You have not been charged for anything we could not deliver. Please <a href="mailto:hello@codewrightguild.com?subject='+encodeURIComponent('Order '+id)+'">email us</a> with the order ID above.</p>'); return; }
-        if(PAID.test(o.status)&&o.licence){ done(o.licence); return; }
-        if(PAID.test(o.status)){ draw(2); } else draw(1);
-        if(late){ draw(PAID.test(o.status)?2:1,'<p>This is taking longer than usual. You can close this window: the server keeps waiting and your licence will appear in your <a href="dashboard.html">dashboard</a> (and your inbox) as soon as it is ready.</p>'); return; }
-        T.t=setTimeout(tick,T.n<40?3000:10000); })
-      .catch(function(e){ if(T.dead) return; if(e&&e.auth){ draw(1,'<p>Your sign-in expired, but your order is safe. Sign in on the <a href="dashboard.html">dashboard</a> to see your licence.</p>'); return; }
-        T.t=setTimeout(tick,T.n<40?4000:10000); }); }
-    draw(1); tick(); }
-  /* PayPal Buttons open PayPal's own popup window; the form stays in this modal. */
-  function startPay(){ var t=TIERS[cur], addr=email.value.trim();
-    if(!cred){ msg.textContent='Please sign in first.'; return; }
+  function steps(a,b,c){ function li(st,txt){ return '<li class="'+st+'"><i>'+(st==='done'?'✓':st==='bad'?'!':'')+'</i><span>'+txt+'</span></li>'; } return '<ul class="trk">'+li(a[0],a[1])+li(b[0],b[1])+li(c[0],c[1])+'</ul>'; }
+  function saveTxt(id,t,lic){ var b=new Blob(['Aegis-Anti-Cheat — '+t.name+'\r\nOrder ID: '+id+'\r\nLicence: '+lic+'\r\n'],{type:'text/plain'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='aegis-licence-'+id+'.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); }
+  function track(id,t){
+    stopTrack(); pp.innerHTML=''; pp.hidden=true; document.querySelector('#checkout .back').hidden=true; document.getElementById('cur-wrap').hidden=true;
+    var T=trk={dead:false,t:0,n:0,t0:Date.now()}; setPending({order:id,claim:claim,tier:t.name,product:'Aegis-Anti-Cheat',ts:Date.now()});
+    function draw(stage,extra){ var head='<b style="color:#fff;font-size:18px">'+(stage===3?'You’re all set — thank you!':stage===9?'We could not confirm this payment':'Payment received — thank you!')+'</b><br>Order ID: '+esc(id)+' · Aegis-Anti-Cheat — '+esc(t.name);
+      var body=stage===9?steps(['done','Order sent to PayPal'],['bad','Payment could not be confirmed'],['','Licence issued']):steps(['done','Order sent to the Codewright server'],stage>=2?['done','Payment confirmed by PayPal']:['now','Waiting for PayPal to confirm your payment…'],stage>=3?['done','Licence issued']:stage>=2?['now','Adding your licence key…']:['','Licence issued']); msg.innerHTML=head+body+(extra||''); }
+    function done(lic){ setPending(null); draw(3,'<div class="lic"><code id="lic-k">'+esc(lic)+'</code><button type="button" id="lic-c">Copy</button><button type="button" id="lic-s">Save .txt</button></div>'
+        +'<p>Keep this licence somewhere safe. The licence is assigned to the verified email on the PayPal account used to pay. If that differs from your website account, save the key and contact support for help linking it.</p><a class="dashgo" href="dashboard.html">Open my dashboard &rarr;</a>');
+      var c=document.getElementById('lic-c'); if(c) c.addEventListener('click',function(){ (navigator.clipboard?navigator.clipboard.writeText(lic):Promise.reject()).then(function(){ c.textContent='Copied'; },function(){ c.textContent='Press Ctrl+C'; }); });
+      var sv=document.getElementById('lic-s'); if(sv) sv.addEventListener('click',function(){ saveTxt(id,t,lic); }); }
+    function tick(){ if(T.dead) return; T.n++; var late=Date.now()-T.t0>30*60*1000; checkOrder(id).then(function(o){ if(T.dead) return;
+        if(FAILED.test(o.status)){ setPending(null); draw(9,'<p>Please <a href="mailto:hello@codewrightguild.com?subject='+encodeURIComponent('Order '+id)+'">email support</a> with the order ID above so we can investigate.</p>'); return; }
+        if(PAID.test(o.status)&&o.licence){ done(o.licence); return; } if(PAID.test(o.status)){ draw(2); } else draw(1);
+        if(late){ draw(PAID.test(o.status)?2:1,'<p>This is taking longer than usual. You can close this window: the server keeps checking. Email support with order ID '+esc(id)+' if your licence does not appear.</p>'); return; }
+        T.t=setTimeout(tick,T.n<40?3000:10000); }).catch(function(e){ if(T.dead) return; if(e&&e.auth){ draw(1,'<p>Your payment may have gone through, but this page lost its order ticket. Email support with order ID '+esc(id)+'.</p>'); return; } T.t=setTimeout(tick,T.n<40?4000:10000); }); }
+    draw(1); tick();
+  }
+  function startPay(){ var myI=cur,t=TIERS[myI]; if(myI<0) return;
     if(PAYPAL_CLIENT_ID.indexOf('YOUR_')===0||!API_BASE){ msg.innerHTML='Online checkout is not switched on yet. Please <a href="mailto:hello@codewrightguild.com?subject='+encodeURIComponent('Aegis-Anti-Cheat '+t.name)+'">email us</a> to buy.'; return; }
-    closeBtns(); go.disabled=true; inv.disabled=true; msg.textContent='Loading secure checkout…';
-    var myCur=curSel.value;
-    sdk(myCur).then(function(P){ if(myCur!==curSel.value||!cred) return; msg.textContent=''; go.hidden=true; inv.hidden=true; pp.innerHTML=''; pp.hidden=false;
-      btns=P.Buttons({
-        style:{layout:'vertical',color:'gold',shape:'rect',label:'paypal',height:48,tagline:false},
-        createOrder:function(data,a){
-          msg.textContent='';
-          var srv=+document.getElementById('srv').value;
-          return payFetch('/api/create-order',{method:'POST',headers:JH,body:JSON.stringify({product:'Aegis-Anti-Cheat',tier:t.name,credential:cred,currency:curSel.value,servers:srv})})
-            .then(function(r){ if(r.status===401){ expired=true; throw new Error('signin'); } if(!r.ok) throw new Error('order'); return r.json(); }).then(function(o){ return o.id; }); },
-        onApprove:function(data,a){
-          var id=data.orderID;
-          /* ask the server to capture; whatever happens next the server is the one that records the order, so we just follow it until it is paid */
-          return payFetch('/api/capture-order',{method:'POST',headers:JH,body:JSON.stringify({orderID:id,credential:cred})})
-            .then(function(r){ return r.ok?r.json():{}; },function(){ return {}; })
-            .then(function(o){ track(String(o.id||id),t,addr,o.status==='COMPLETED'); }); },
+    closeBtns(); msg.textContent='Loading secure checkout…'; var myCur=curSel.value;
+    sdk(myCur).then(function(P){ if(myCur!==curSel.value||myI!==cur) return; msg.textContent=''; pp.innerHTML=''; pp.hidden=false;
+      btns=P.Buttons({style:{layout:'vertical',color:'gold',shape:'rect',label:'paypal',height:48,tagline:false},
+        createOrder:function(){ msg.textContent=''; return payFetch('/api/create-order',{method:'POST',headers:JH,body:JSON.stringify({product:'Aegis-Anti-Cheat',tier:t.name,currency:curSel.value,servers:clampN(myI,S[myI].n),speed:speedOf(myI).s,guest:true})})
+            .then(function(r){ if(!r.ok) throw new Error('order'); return r.json(); }).then(function(o){ claim=o.claim||''; if(!claim) throw new Error('ticket'); return o.id; }); },
+        onApprove:function(data){ var id=data.orderID; msg.textContent='Confirming your payment…'; return payFetch('/api/capture-order',{method:'POST',headers:JH,body:JSON.stringify({orderID:id,credential:claim})})
+            .then(function(r){ return r.ok?r.json():{}; },function(){ return {}; }).then(function(o){ track(String(o.id||id),t); }); },
         onCancel:function(){ msg.textContent='Payment cancelled. You have not been charged.'; },
-        onError:function(){ if(expired){ cred=''; syncAuth(); closeBtns(); go.hidden=false; gout.hidden=true; showLogin(); msg.textContent='Your sign-in expired. Please sign in again.'; return; }
-          go.hidden=false; go.disabled=false; go.textContent='Try PayPal again';
-          msg.innerHTML='Something went wrong with PayPal. You have not been charged. Please try again or <a href="mailto:hello@codewrightguild.com">email us</a>.'; }
+        onError:function(){ msg.innerHTML='Something went wrong with PayPal or the order ticket. Please try again or <a href="mailto:hello@codewrightguild.com">email support</a>.'; }
       }); btns.render('#pp');
-    }).catch(function(){ syncAuth(); go.hidden=false; inv.hidden=!OFFER_INVOICE; gout.hidden=false; msg.innerHTML='Could not load PayPal. Check your connection and try again.'; });
+    }).catch(function(){ msg.innerHTML='Could not load PayPal or create a secure order. Check your connection and try again, or <a href="mailto:hello@codewrightguild.com">contact support</a>.'; });
   }
-  function sendInvoice(){ var t=TIERS[cur], addr=email.value.trim();
-    if(!cred){ msg.textContent='Please sign in first.'; return; }
-    if(PAYPAL_CLIENT_ID.indexOf('YOUR_')===0||!API_BASE){ msg.innerHTML='Online checkout is not switched on yet. Please <a href="mailto:hello@codewrightguild.com?subject='+encodeURIComponent('Aegis-Anti-Cheat '+t.name)+'">email us</a> to buy.'; return; }
-    go.disabled=true; inv.disabled=true; msg.textContent='Sending your PayPal invoice\u2026';
-    payFetch('/api/request-invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tier:t.name,credential:cred,currency:curSel.value,servers:+document.getElementById('srv').value})})
-      .then(function(r){ if(r.status===401){ cred=''; syncAuth(); showLogin(); throw new Error('signin'); } if(!r.ok) throw new Error('invoice'); return r.json(); })
-      .then(function(o){ if(o.status!=='INVOICE_SENT') throw new Error('status');
-        finish('<b style="color:#fff;font-size:18px">Invoice sent \u2014 check your email</b><br>PayPal has emailed an invoice for Aegis-Anti-Cheat \u2014 '+esc(t.name)+' to '+esc(addr)+'. Open it and pay on paypal.com (with PayPal, or by card without an account). Once it is paid we will email you the payment details, then your licence and next steps.'); })
-      .catch(function(e){ syncAuth(); if(String(e.message)==='signin') msg.textContent='Your sign-in expired. Please sign in again.'; else msg.innerHTML='Could not send the invoice. Nothing has been charged. Please try again or <a href="mailto:hello@codewrightguild.com">email us</a>.'; });
-  }
-  inv.addEventListener('click',sendInvoice);
-  document.getElementById('buy-open').addEventListener('click',function(){ reset(); d.showModal(); });
-  list.addEventListener('click',function(e){ var b=e.target.closest('.pick'); if(b) pick(+b.dataset.i);
-    var st=e.target.closest('.step-b'); if(!st) return; var i=+st.dataset.i, base=BASE_SERVERS[TIERS[i].name]||1, d=st.classList.contains('inc')?1:-1;
-    cardServers[i]=Math.min(MAX_SERVERS,Math.max(base,(cardServers[i]||base)+d));
-    var n=list.querySelectorAll('[data-cnt="'+i+'"]'); if(n[0]) n[0].textContent=cardServers[i];
-    var pe=document.querySelector('.price[data-price="'+i+'"]'); if(pe){ var extra=Math.max(0,cardServers[i]-base); pe.textContent=money(TIERS[i].price+extra*FALLBACK_EXTRA_USD); }
-    var dn=st.parentElement.querySelector('.step-b.dec'); if(dn) dn.disabled=cardServers[i]<=base;
-    var up=st.parentElement.querySelector('.step-b.inc'); if(up) up.disabled=cardServers[i]>=MAX_SERVERS; });
+  curSel.addEventListener('change',function(){ showPrice(); startPay(); });
+  document.getElementById('buy-open').addEventListener('click',function(){
+    reset(); d.showModal();
+    var saved=null; try{ saved=JSON.parse(localStorage.getItem('cw-pending')||'null'); }catch(e){}
+    if(saved&&saved.order&&saved.claim&&saved.tier&&Date.now()-(saved.ts||0)<30*86400*1000){
+      var idx=TIERS.findIndex(function(t){ return t.name===saved.tier; });
+      if(idx>=0){ cur=idx; claim=saved.claim; list.hidden=true; ttl.hidden=true; box.hidden=false; d.classList.add('paying'); track(saved.order,TIERS[idx]); }
+    } else if(saved){ setPending(null); }
+  });
   d.querySelector('.back').addEventListener('click',reset);
-  go.addEventListener('click',startPay);
   d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('.buy-x')) d.close(); });
   d.addEventListener('close',reset);
   (function(){ var a=document.getElementById('join-discord'); if(a&&/^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(DISCORD_INVITE)){ a.href=DISCORD_INVITE; a.style.display=''; } })();
-  takeReturn();
 })();
 </script>
 <script src="aegis-logo.js" defer></script>

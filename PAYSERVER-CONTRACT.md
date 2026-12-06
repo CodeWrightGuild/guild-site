@@ -4,10 +4,10 @@ All routes are POST with JSON, reached via tunnels.json.
 
 | Route | Body | Reply |
 |---|---|---|
-| `/api/create-order` | `{product, tier, credential, currency, servers?}` | `{id}` (PayPal order id). Server records the order as `pending`, tied to the account. `servers` is optional: number of game servers on the licence (default = the tier's base: 1/2/5/10, max 25). Each server above the base costs extra, computed server-side. |
+| `/api/create-order` | `{product, tier, credential?, guest?, currency, servers?, speed?}` | `{id, claim?}`. Signed-in orders are tied to the verified account. Guest orders require `guest:true`; the server returns a one-order random `claim` ticket. `servers` is optional (tier base 1/2/5/10, max 25). `speed` is a supported verdict window in seconds (0 = instant). Both add-ons are validated and priced server-side. |
 | `/api/capture-order` | `{orderID, credential}` | `{status:"COMPLETED", id}`. Credential is used so the licence is assigned to the signed-in account. Capture can also arrive via webhook. |
-| `/api/order-status` | `{credential, orderID}` | `{status, licence?}` |
-| `/api/purchases` | `{credential}` | `{purchases:[{product,tier,date,order,status,licence,servers?,…}]}` — `servers` is the server count on the licence (0/absent on pre-server-count purchases). |
+| `/api/order-status` | `{credential, orderID}` | `{status, licence?, servers?, speed?}`. A guest claim ticket can read only the order whose ID is embedded in that ticket. |
+| `/api/purchases` | `{credential}` | `{purchases:[{product,tier,date,order,status,licence,servers?,…}]}` — `servers` is the server count and `speed` is the purchased verdict window in seconds (0 = instant). |
 | `/api/perks` | `{credential}` | `{perks:[{name,value}]}` |
 | `/api/request-invoice` | `{tier, credential, currency, servers?}` | `{status:"INVOICE_SENT"}` (optional). Same `servers` rules as create-order. |
 | `/api/quote` | (GET) | Per-currency tier prices **plus** `extra_server` and `<tier>_base_servers` per tier, so the site can show the per-server breakdown without doing currency math itself. |
@@ -29,5 +29,5 @@ A purchase made in sandbox will still appear on the dashboard when the server is
 Previously the strict mode filter was the most common reason the dashboard showed "no products" after a successful payment.
 
 ## Front end behaviour
-- Checkout: after sign-in the PayPal Buttons appear. A live progress panel polls until the licence arrives, then shows it with a Copy button.
+- Checkout: PayPal Buttons appear without website sign-in. The browser uses a random order-specific claim ticket to poll until the licence arrives, then shows Copy and Save .txt actions. Guest licences are owned by the verified PayPal payer email.
 - Dashboard: shows each product with its licence (masked, Reveal/Copy) and perks; while any order is unpaid or has no licence yet it refreshes every 5 s.

@@ -342,7 +342,8 @@ a.card-media{text-decoration:none}
     return { product: p.product || p.name || 'Product', tier: p.tier || p.plan || '', date: p.date || p.purchased_at || p.created || '',
              order: p.order || p.order_id || p.id || '', amount: p.amount || '', status: p.status || 'paid',
              licence: p.licence || p.license || p.licence_key || p.key || '',
-             trial_expires: p.trial_expires || '', servers: p.servers || 0 };
+             trial_expires: p.trial_expires || '', servers: p.servers || 0,
+             speed: typeof p.speed === 'number' ? p.speed : null };
   }
   function tierDef(x){ return window.AegisData && /aegis/i.test(x.product) ? window.AegisData.tier(x.tier) : null; }
   function tierChip(x){
@@ -441,6 +442,7 @@ a.card-media{text-decoration:none}
           ? '<span class="pill" style="background:var(--accent-soft);color:var(--accent)">Trial &middot; ' + esc(trialDuration(x)) + ' left</span>'
           : '<span class="pill' + (bad ? ' warn' : '') + '">' + esc(x.status) + '</span>';
         var serversHtml = x.servers && x.servers > 0 ? ' &middot; <span class="servers">Servers: ' + esc(x.servers) + '</span>' : '';
+        var speedHtml = !trial && typeof x.speed === 'number' ? ' &middot; <span class="servers">Verdict: ' + (x.speed === 0 ? 'Instant' : esc(x.speed) + 's') + '</span>' : '';
         var keyHtml = x.licence
           ? (trial
             ? '<span class="own-key">Trial key <code>' + esc(mask(x.licence)) + '</code> &middot; ' + esc(trialDuration(x)) + ' left</span>'
@@ -449,7 +451,7 @@ a.card-media{text-decoration:none}
           : (bad ? '' : '<span class="own-key wait">Licence key: being issued\u2026</span>');
         return '<button class="own" type="button" data-i="' + i + '"><span class="own-media">' + logoHtml(item) + '</span>' +
           '<span class="own-body"><h3>' + esc(item ? item.name : x.product) + '</h3><span class="own-meta"><span>' +
-          (trial ? '<span class="tchip" style="--c:var(--accent)"><i></i>Trial</span>' : tierChip(x)) + (x.date ? ' &middot; ' + esc(fmtDate(x.date)) : '') + serversHtml + '</span>' +
+          (trial ? '<span class="tchip" style="--c:var(--accent)"><i></i>Trial</span>' : tierChip(x)) + (x.date ? ' &middot; ' + esc(fmtDate(x.date)) : '') + serversHtml + speedHtml + '</span>' +
           statusHtml + '</span>' +
           keyHtml + '</span></button>';
       }).join('') + '</div>';
@@ -529,6 +531,7 @@ a.card-media{text-decoration:none}
         : (trial ? '<dt>Trial expires</dt><dd>' + esc(x.trial_expires ? fmtDate(x.trial_expires) + ' (' + trialDuration(x) + ' left)' : 'Unknown') + '</dd>' : '')) +
       (!trial && x.tier ? '<dt>Tier</dt><dd>' + esc(x.tier) + '</dd>' : '') +
       (x.servers && x.servers > 0 ? '<dt>Servers</dt><dd>' + esc(x.servers) + '</dd>' : '') +
+      (!trial && typeof x.speed === 'number' ? '<dt>Detection window</dt><dd>' + (x.speed === 0 ? 'Instant' : esc(x.speed) + ' seconds') + '</dd>' : '') +
       (x.date ? '<dt>' + (trial ? 'Started' : 'Purchased') + '</dt><dd>' + esc(fmtDate(x.date)) + '</dd>' : '') +
       (!trial && x.amount ? '<dt>Paid</dt><dd>' + esc(x.amount) + '</dd>' : '') +
       (x.order ? '<dt>Order ID</dt><dd>' + esc(x.order) + '</dd>' : '') +
