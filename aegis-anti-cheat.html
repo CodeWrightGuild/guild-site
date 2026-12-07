@@ -72,12 +72,18 @@ body:has(dialog.buy[open]) #bg,body:has(dialog.buy[open]) .hero-logo{visibility:
 .rows li.off{color:#4a525d}
 .rows li.off span:nth-child(2){color:#4a525d}
 .pick{font:inherit;font-weight:600;padding:13px;border-radius:12px;border:1px solid #eef2f7;background:#eef2f7;color:#05080b;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.tier .pick{position:sticky;bottom:10px;z-index:3;box-shadow:0 -14px 18px 6px rgba(13,17,21,.92)}
 .pick:hover{transform:translateY(-2px);box-shadow:0 8px 28px -10px rgba(255,255,255,.45)}
 .checkout{max-width:440px;margin:0 auto;border:1px solid #232a33;border-radius:16px;background:#07080a;padding:22px 20px 26px}
 .back{background:none;border:0;color:#8d97a5;cursor:pointer;font:inherit;font-size:14px;margin-bottom:14px}
 .back:hover{color:#fff}
 .sel{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-top:1px solid #161b22;border-bottom:1px solid #161b22;margin-bottom:20px}
 .sel b{font-family:"Iowan Old Style",Georgia,serif;font-size:28px;font-weight:600}
+.promo{margin:16px 0 16px}.promo label{display:block;font-size:13px;color:#8d97a5;margin-bottom:6px}.promo div{display:flex;gap:8px}
+.promo input{flex:1;min-width:0;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid #2a323d;background:#0b0e12;color:#eef2f7;text-transform:uppercase}
+.promo button{font:inherit;font-weight:600;padding:0 16px;border-radius:10px;border:1px solid #2a323d;background:#161c23;color:#eef2f7;cursor:pointer}
+.promo p{font-size:13.5px;margin:8px 0 0;color:#aab3bf}.promo p.good{color:#34e0b8}.promo p.bad{color:#ff8f8f}
+.co-lines .disc b,.co-lines .disc span{color:#34e0b8}
 .checkout .msg{font-size:14.5px;line-height:1.55;color:#aab3bf;margin:14px 0 0}
 .checkout .msg a{color:#fff}
 
@@ -328,7 +334,7 @@ var STATS_DEFAULT={updated:'',note:'',strengths:[{label:'Strength 2',falseBans:0
 <dialog id="buy" class="buy" aria-label="Choose a tier">
   <button class="buy-x" type="button" aria-label="Close">&times;</button>
   <div class="buy-wrap">
-    <h2 class="buy-title" id="buy-title">Aegis-Anti-Cheat &mdash; choose your tier</h2>
+    <h2 class="buy-title" id="buy-title">Get Aegis-Anti-Cheat</h2>
     <div id="tiers" class="tiers"></div>
     <div id="checkout" class="checkout" hidden>
       <button class="back" type="button">&larr; Change plan</button>
@@ -342,6 +348,7 @@ var STATS_DEFAULT={updated:'',note:'',strengths:[{label:'Strength 2',falseBans:0
         </aside>
         <div class="co-main">
           <div id="cur-wrap"><label for="cur">Pay in</label><select id="cur"><option value="USD">USD</option></select></div>
+          <div class="promo" id="promo"><label for="promo-in">Discount code</label><div><input id="promo-in" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Have a code?"><button type="button" id="promo-go">Apply</button></div><p id="promo-msg" role="status" aria-live="polite"></p></div>
           <div id="pp" hidden></div>
           <p class="msg" id="msg" role="status" aria-live="polite"></p>
         </div>
@@ -377,6 +384,7 @@ var PAYPAL_LOGIN=false;   /* true = also show "Continue with PayPal" (needs Log 
 var PAYPAL_MODE='sandbox';   /* 'sandbox' while testing, 'live' for real money (must match PAYPAL_ENV in .env) */
 var DISCORD_INVITE='';   /* your permanent Discord invite, e.g. 'https://discord.gg/yourcode'. Empty = no "Join our Discord" button. */
 var OFFER_INVOICE=false;   /* off: an invoice has to be addressed to an email, and your Google email is not necessarily the one on the buyer's PayPal. Payment is PayPal's own checkout only. */
+var SPEED_ADDONS=false;   /* false = hide the paid faster-verdict options. Turn on only once payserver prices the "speed" field, so the total shown always equals what PayPal charges. */
 var CURRENCY='USD';   /* the currency preselected at checkout; customers can change it */
 var TIERS=[
   {name:'Starter', price:20,  tagline:'Small servers',   color:'#e6ebf2', shape:'tetra'},   /* colour of the $20 card: change this hex */
@@ -386,7 +394,7 @@ var TIERS=[
 ];
 /* Row = [label, [4 values], optional [4 small tags shown in brackets after the label], optional [4 hover explanations]] */
 var FEATURES=[
-  ['Servers per licence',['1 server included','2 servers included','5 servers included','10 servers included'],['+$5 ea.','+$5 ea.','+$5 ea.','+$5 ea.'],['Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Starter includes 1 server — need 3 servers? That\'s +$10 on top of the Starter price.',
+  ['Servers per licence',['1 server included','2 servers included','5 servers included','10 servers included'],[],['Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Starter includes 1 server — need 3 servers? That\'s +$10 on top of the Starter price.',
     'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Standard includes 2 servers — need 4 servers? That\'s +$10 on top of the Standard price.',
     'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Plus includes 5 servers — need 8 servers? That\'s +$15 on top of the Plus price.',
     'Each tier includes a base number of servers. Add more for +$5 per extra server (max 25). Network includes 10 servers — need 15 servers? That\'s +$25 on top of the Network price.']],
@@ -497,7 +505,8 @@ function polyInit(card,t){
   var list=document.getElementById('tiers'), box=document.getElementById('checkout'), ttl=document.getElementById('buy-title'),
       pp=document.getElementById('pp'), msg=document.getElementById('msg'), lines=document.getElementById('co-lines'),
       curSel=document.getElementById('cur'), selTotal=document.getElementById('sel-total'), totLab=document.getElementById('tot-lab'), selName=document.getElementById('sel-name');
-  var btns=null, sdkP={}, Q=null, cur=-1, claim='';
+  var btns=null, sdkP={}, Q=null, cur=-1, claim='', promo=null;   /* promo = {code, percent} once the server has accepted a code */
+  var promoIn=document.getElementById('promo-in'), promoGo=document.getElementById('promo-go'), promoMsg=document.getElementById('promo-msg');
   function money(v){ return '$'+v.toFixed(2).replace('.00',''); }
   function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
   /* Display values only. Point.c validates and calculates every actual charge. */
@@ -510,13 +519,14 @@ function polyInit(card,t){
   };
   var WHY='Aegis should not make a ban decision from one swing: a legitimate player can land a lucky hit or have a short unusual streak. A detection window lets it evaluate a sequence of behaviour before reaching a verdict. Shorter windows provide less evidence per verdict, so they should only be offered if the anti-cheat really supports and has been tested at those intervals.';
   function speedLabel(s){ return s?s+'s':'Instant'; }
-  function opts(i){ return SPEEDS[TIERS[i].name]||[{s:60,add:0}]; }
+  function opts(i){ var o=SPEEDS[TIERS[i].name]||[{s:60,add:0}]; return SPEED_ADDONS?o:o.slice(0,1); }
   function minSrv(i){ return Math.max(1,BASE_SERVERS[TIERS[i].name]||1); }
   var S=TIERS.map(function(t,i){ return {n:minSrv(i),sp:0}; });
   function clampN(i,v){ v=parseInt(v,10); if(!isFinite(v)) v=minSrv(i); return Math.min(MAX_SERVERS,Math.max(minSrv(i),v)); }
   function speedOf(i){ return opts(i)[S[i].sp]||opts(i)[0]; }
   function parts(i){ var t=TIERS[i], ex=Math.max(0,S[i].n-minSrv(i)); return {base:t.price,ex:ex,exUsd:ex*FALLBACK_EXTRA_USD,spUsd:speedOf(i).add}; }
-  function usd(i){ var p=parts(i); return p.base+p.exUsd+p.spUsd; }
+  function usd(i){ var p=parts(i), t=p.base+p.exUsd+p.spUsd; return promo?Math.round(t*(100-promo.percent))/100:t; }
+  function discUsd(i){ var p=parts(i); return (p.base+p.exUsd+p.spUsd)-usd(i); }
   TIERS.forEach(function(t,i){
     var rows=FEATURES.map(function(f){ var v=f[1][i], off=(v===''), tg=f[2]&&f[2][i], tip=f[3]&&f[3][i], val='<span'+(v==='✓'?' class="ok"':'')+'>'+(off?'—':esc(v))+'</span>', wrap='', isSpeed=f[0]==='Full detection, all cheats';
       if(f[0]==='Servers per licence'&&!off){
@@ -557,11 +567,12 @@ function polyInit(card,t){
   });
   list.addEventListener('change',function(e){ var n=e.target.closest&&e.target.closest('.step-n'); if(!n) return; var i=+n.dataset.cnt; S[i].n=clampN(i,n.value); paint(i); });
   var secBuf='';
-  function lockSecrets(){ secBuf=''; list.classList.add('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=true; }); }
+  function lockSecrets(){ ttl.textContent='Get Aegis-Anti-Cheat'; secBuf=''; list.classList.add('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=true; }); }
   lockSecrets();
-  document.addEventListener('keydown',function(e){ var t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return; if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1) return; secBuf=(secBuf+e.key.toLowerCase()).slice(-7); if(secBuf==='secrets'){ secBuf=''; list.classList.remove('solo'); [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=false; }); } });
+  document.addEventListener('keydown',function(e){ var t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return; if(e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1) return; secBuf=(secBuf+e.key.toLowerCase()).slice(-7); if(secBuf==='secrets'){ secBuf=''; list.classList.remove('solo'); ttl.textContent='Aegis-Anti-Cheat \u2014 choose your tier'; [].forEach.call(list.querySelectorAll('.tier.soon'),function(c){ c.hidden=false; }); } });
   function closeBtns(){ if(btns&&btns.close){ try{btns.close();}catch(e){} } btns=null; pp.innerHTML=''; pp.hidden=true; }
-  function reset(){ lockSecrets(); stopTrack(); d.classList.remove('paying'); closeBtns(); msg.textContent=''; box.hidden=true; list.hidden=false; ttl.hidden=false; claim=''; }
+  function clearPromo(){ promo=null; promoIn.value=''; promoMsg.textContent=''; promoMsg.className=''; }
+  function reset(){ clearPromo(); lockSecrets(); stopTrack(); d.classList.remove('paying'); closeBtns(); msg.textContent=''; box.hidden=true; list.hidden=false; ttl.hidden=false; claim=''; }
   function dec(c){ return /^(HUF|JPY|TWD)$/.test(c)?0:2; }
   function fmtc(a,c){ try{ return new Intl.NumberFormat(undefined,{style:'currency',currency:c,minimumFractionDigits:dec(c),maximumFractionDigits:dec(c)}).format(parseFloat(a)); }catch(e){ return a+' '+c; } }
   function showPrice(){
@@ -570,6 +581,7 @@ function polyInit(card,t){
     selName.textContent='Aegis-Anti-Cheat — '+t.name;
     lines.innerHTML='<li><span>'+t.name+' plan</span><b>'+f(p.base)+'</b></li>'
       +'<li><span>Servers</span><b>'+S[cur].n+(p.ex?' ('+p.ex+' extra × '+f(FALLBACK_EXTRA_USD)+')':'')+'</b></li>'
+      +(promo?'<li class="disc"><span>Code '+esc(promo.code)+' ('+promo.percent+'% off)</span><b>\u2212'+f(discUsd(cur))+'</b></li>':'')
       +'<li><span>Detection</span><b>'+(speedOf(cur).s?'within '+speedOf(cur).s+'s':'Instant')+(p.spUsd?' (+'+f(p.spUsd)+')':'')+'</b></li>';
     selTotal.textContent=f(total); totLab.textContent='Total ('+uc+')'+(uc!==c?' · estimate':'');
   }
@@ -609,15 +621,27 @@ function polyInit(card,t){
     closeBtns(); msg.textContent='Loading secure checkout…'; var myCur=curSel.value;
     sdk(myCur).then(function(P){ if(myCur!==curSel.value||myI!==cur) return; msg.textContent=''; pp.innerHTML=''; pp.hidden=false;
       btns=P.Buttons({style:{layout:'vertical',color:'gold',shape:'rect',label:'paypal',height:48,tagline:false},
-        createOrder:function(){ msg.textContent=''; return payFetch('/api/create-order',{method:'POST',headers:JH,body:JSON.stringify({product:'Aegis-Anti-Cheat',tier:t.name,currency:curSel.value,servers:clampN(myI,S[myI].n),speed:speedOf(myI).s,guest:true})})
-            .then(function(r){ if(!r.ok) throw new Error('order'); return r.json(); }).then(function(o){ claim=o.claim||''; if(!claim) throw new Error('ticket'); return o.id; }); },
+        createOrder:function(){ msg.textContent=''; return payFetch('/api/create-order',{method:'POST',headers:JH,body:JSON.stringify({product:'Aegis-Anti-Cheat',tier:t.name,currency:curSel.value,servers:clampN(myI,S[myI].n),speed:speedOf(myI).s,guest:true,code:promo?promo.code:undefined})})
+            .then(function(r){ if(r.status===400) throw new Error('code'); if(!r.ok) throw new Error('order'); return r.json(); }).then(function(o){ claim=o.claim||''; if(!claim) throw new Error('ticket'); return o.id; }); },
         onApprove:function(data){ var id=data.orderID; msg.textContent='Confirming your payment…'; return payFetch('/api/capture-order',{method:'POST',headers:JH,body:JSON.stringify({orderID:id,credential:claim})})
             .then(function(r){ return r.ok?r.json():{}; },function(){ return {}; }).then(function(o){ track(String(o.id||id),t); }); },
         onCancel:function(){ msg.textContent='Payment cancelled. You have not been charged.'; },
-        onError:function(){ msg.innerHTML='Something went wrong with PayPal or the order ticket. Please try again or <a href="mailto:hello@codewrightguild.com">email support</a>.'; }
+        onError:function(e){ var m=e&&e.message; msg.innerHTML= m==='code' ? 'That discount code is no longer valid, so the order was not created. Remove it or try another code. You have not been charged.'
+            : 'We could not start your order, so you have <b>not</b> been charged. Please try again in a minute, or <a href="mailto:hello@codewrightguild.com?subject=Order%20problem">email us</a> and we will sort it out.'; }
       }); btns.render('#pp');
     }).catch(function(){ msg.innerHTML='Could not load PayPal or create a secure order. Check your connection and try again, or <a href="mailto:hello@codewrightguild.com">contact support</a>.'; });
   }
+  function applyPromo(){ var c=promoIn.value.trim(); if(!c){ promoMsg.className='bad'; promoMsg.textContent='Type your code first.'; return; }
+    promoGo.disabled=true; promoMsg.className=''; promoMsg.textContent='Checking\u2026';
+    payFetch('/api/check-code',{method:'POST',headers:JH,body:JSON.stringify({product:'Aegis-Anti-Cheat',tier:TIERS[cur].name,code:c})})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(o){ promoGo.disabled=false;
+        if(o&&o.valid&&o.percent>0){ promo={code:c.toUpperCase(),percent:+o.percent}; promoMsg.className='good'; promoMsg.textContent='Code applied: '+o.percent+'% off.'; showPrice(); startPay(); }
+        else { promo=null; promoMsg.className='bad'; promoMsg.textContent='That code is not valid for this plan (or it has expired).'; showPrice(); startPay(); } })
+      .catch(function(){ promoGo.disabled=false; promoMsg.className='bad'; promoMsg.textContent='Could not check the code right now. Please try again in a moment.'; }); }
+  promoGo.addEventListener('click',applyPromo);
+  promoIn.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); applyPromo(); } });
+  promoIn.addEventListener('input',function(){ if(promo){ promo=null; promoMsg.textContent=''; promoMsg.className=''; showPrice(); startPay(); } });
   curSel.addEventListener('change',function(){ showPrice(); startPay(); });
   document.getElementById('buy-open').addEventListener('click',function(){
     reset(); d.showModal();
