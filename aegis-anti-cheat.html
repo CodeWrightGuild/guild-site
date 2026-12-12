@@ -201,7 +201,7 @@ dialog.buy.paying .checkout{max-width:none;margin:0;padding:26px 28px 30px;borde
 .co-sum .sel{flex-direction:column;align-items:flex-start;gap:6px;border-bottom:0;margin-bottom:8px}
 .co-sum .total{margin:0 0 6px;padding-top:10px;border-top:1px solid #161b22;font-size:15px;color:#c9d1db}
 .co-main{min-width:0}
-.checkout #pp{width:100%;max-width:300px;min-height:110px;margin:14px auto 0;color-scheme:light}
+.checkout #pp{width:100%;max-width:300px;min-height:38px;margin:14px auto 0;color-scheme:light}
 .checkout #pp>div{width:100%}
 .checkout .msg:empty{display:none}
 .trk{list-style:none;margin:16px 0 4px;display:grid;gap:10px}
@@ -346,7 +346,7 @@ var STATS_DEFAULT={updated:'',note:'',strengths:[{label:'Strength 2',falseBans:0
           <div class="sel"><span id="sel-name"></span></div>
           <ul class="co-lines" id="co-lines"></ul>
           <div class="total"><span id="tot-lab">Total (USD)</span><b id="sel-total"></b></div>
-          <p class="fine">Payment is handled by PayPal, so we never see your card details. Prices are set in USD and converted at live exchange rates (with a small conversion margin); PayPal shows the exact amount before you pay. Card payments may be available through PayPal without a PayPal account.</p>
+          <p class="fine">Payment is handled by PayPal, so we never see your card details. Prices are set in USD and converted at live exchange rates (with a small conversion margin); PayPal shows the exact amount before you pay.</p>
         </aside>
         <div class="co-main">
           <div id="cur-wrap"><label for="cur">Pay in</label><select id="cur"><option value="USD">USD</option></select></div>
@@ -622,7 +622,7 @@ function polyInit(card,t){
     if(PAYPAL_CLIENT_ID.indexOf('YOUR_')===0||!API_BASE){ msg.innerHTML='Online checkout is not switched on yet. Please <a href="mailto:hello@codewrightguild.com?subject='+encodeURIComponent('Aegis-Anti-Cheat '+t.name)+'">email us</a> to buy.'; return; }
     closeBtns(); msg.textContent='Loading secure checkout…'; var myCur=curSel.value;
     sdk(myCur).then(function(P){ if(myCur!==curSel.value||myI!==cur) return; msg.textContent=''; pp.innerHTML=''; pp.hidden=false;
-      btns=P.Buttons({style:{layout:'vertical',color:'gold',shape:'rect',borderRadius:10,label:'paypal',height:38,tagline:false},
+      btns=P.Buttons({fundingSource:P.FUNDING.PAYPAL,style:{layout:'vertical',color:'gold',shape:'rect',borderRadius:10,label:'paypal',height:38,tagline:false},
         createOrder:function(){ msg.textContent=''; return payFetch('/api/create-order',{method:'POST',headers:JH,body:JSON.stringify({product:'Aegis-Anti-Cheat',tier:t.name,currency:curSel.value,servers:clampN(myI,S[myI].n),speed:speedOf(myI).s,guest:true,code:promo?promo.code:undefined})})
             .then(function(r){ if(r.status===400) throw new Error('code'); if(!r.ok) throw new Error('order'); return r.json(); }).then(function(o){ claim=o.claim||''; if(!claim) throw new Error('ticket'); return o.id; }); },
         onApprove:function(data){ var id=data.orderID; msg.textContent='Confirming your payment…'; return payFetch('/api/capture-order',{method:'POST',headers:JH,body:JSON.stringify({orderID:id,credential:claim})})
