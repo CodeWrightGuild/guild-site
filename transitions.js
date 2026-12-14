@@ -1,13 +1,13 @@
 /* Smooth page transitions for the whole site. Load it in the <head> of every page, before anything else:
      <script src="transitions.js"></script>
 
-   Browsers with cross-page View Transitions (Chrome / Edge / Safari 18.2+): pages cross-fade, and the Aegis logo glides from
+   Browsers with cross-page View Transitions (Chrome / Edge / Safari 18.2+): pages cross-fade, and the AegisScan mark glides from
    where you clicked it to where it sits on the next page.
    Other browsers (Firefox): the page fades out a touch before it navigates, and the next page fades in.
    For in-page changes (e.g. the dashboard's product view) use  CWTransition.run(function(){ ...change the DOM... }). */
 (function () {
   'use strict';
-  var NAME = 'aegis-logo';
+  var NAME = 'aegis-scan-mark';
   var xdoc = 'PageRevealEvent' in window;                                  /* cross-document view transitions available? */
   var sdoc = typeof document.startViewTransition === 'function';          /* same-document ones? */
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,19 +38,19 @@
   }, true);
   function pickLogo() {
     var z = lastZone && lastZone.closest ? (lastZone.closest('.card,.own,.more-item') || lastZone) : null;
-    var l = z && z.querySelector ? z.querySelector('.aegis-logo') : null;
-    return l || document.querySelector('.aegis-logo');
+    var l = z && z.querySelector ? z.querySelector('.scan-mark') : null;
+    return l || document.querySelector('.scan-mark');
   }
   function clearNames() {
-    Array.prototype.forEach.call(document.querySelectorAll('.aegis-logo'), function (l) { l.style.viewTransitionName = ''; });
+    Array.prototype.forEach.call(document.querySelectorAll('.scan-mark'), function (l) { l.style.viewTransitionName = ''; });
   }
-  function toAegis(url) { return /aegis-anti-cheat/i.test(String(url || '')); }
+  function toAegis(url) { return /aegis-scan/i.test(String(url || '')); }
 
   /* leaving a page: tag the logo that should fly */
   window.addEventListener('pageswap', function (e) {
     if (!e.viewTransition || reduce) return;
     var dest = e.activation && e.activation.entry && e.activation.entry.url;
-    if (location.pathname.indexOf('aegis-anti-cheat') > -1) return;      /* the Aegis page names its own logo in CSS */
+    if (location.pathname.indexOf('aegis-scan') > -1) return;      /* the Aegis page names its own logo in CSS */
     if (toAegis(dest)) { clearNames(); var l = pickLogo(); if (l) l.style.viewTransitionName = NAME; }
   });
   /* arriving: if the logo on this page isn't named in CSS, clear stray names from a restored page */

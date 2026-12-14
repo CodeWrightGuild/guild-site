@@ -280,7 +280,7 @@ dialog.cw-dlg::backdrop{background:rgba(2,10,6,.62);backdrop-filter:blur(6px)}\
   }
 
   /* Expected server reply for POST /api/purchases {credential}:
-       { "purchases": [ { "product":"Aegis-Anti-Cheat", "tier":"Plus", "date":"2026-11-14", "order":"5O190127TN364715T", "status":"paid" } ] }
+       { "purchases": [ { "product":"AegisScan", "tier":"Plus", "date":"2026-11-14", "order":"5O190127TN364715T", "status":"paid" } ] }
      (field names are tolerant; see normalise()) */
   function normalise(p) {
     return {
@@ -309,7 +309,7 @@ dialog.cw-dlg::backdrop{background:rgba(2,10,6,.62);backdrop-filter:blur(6px)}\
     p.then(function (res) {
       purchases = res;
       if (!res.list.length) {
-        pane.innerHTML = '<div class="cw-empty">You haven\u2019t bought anything yet.<br><a href="aegis-anti-cheat.html">Browse Aegis-Anti-Cheat &rarr;</a></div>';
+        pane.innerHTML = '<div class="cw-empty">You haven\u2019t bought anything yet.<br><a href="aegis-scan.html">Explore AegisScan &rarr;</a></div>';
         return;
       }
       pane.innerHTML = '<div class="cw-list">' + res.list.map(function (x, i) {

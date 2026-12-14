@@ -154,7 +154,7 @@ h1.hello{font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(30px,4.4vw,
 .own:hover,.own:focus-visible{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));box-shadow:var(--shadow)}
 .own-media{aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;position:relative;
   background:linear-gradient(135deg,var(--accent-soft),var(--paper-2))}
-.own-media .aegis-logo{font-size:172px}
+.own-media .scan-mark{width:172px}
 .own-body{padding:18px 20px 20px;display:grid;gap:6px}
 .own-body h3{font-family:"Iowan Old Style",Georgia,serif;font-size:21px;font-weight:600;letter-spacing:-.012em}
 .own-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13.5px}
@@ -175,7 +175,7 @@ h1.hello{font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(30px,4.4vw,
 .more-item{display:flex;align-items:center;gap:18px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card-bg);text-decoration:none;
   transition:border-color .2s,transform .25s var(--ease),box-shadow .3s}
 .more-item:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));transform:translateY(-2px);box-shadow:var(--shadow)}
-.more-item .aegis-logo{font-size:84px}
+.more-item .scan-mark{width:84px;border-radius:24%}
 .more-item b{display:block;font-family:"Iowan Old Style",Georgia,serif;font-size:19px;font-weight:600}
 .more-item span.d{display:block;color:var(--muted);font-size:14px;margin-top:2px}
 .more-item .go{margin-left:auto;color:var(--accent);font-weight:600;font-size:14px;white-space:nowrap}
@@ -192,9 +192,17 @@ dialog.dlg::backdrop{background:rgba(2,10,6,.62);backdrop-filter:blur(6px)}
 .dlg dt{color:var(--muted)}.dlg dd{margin:0;word-break:break-all}
 .dlg .soon{border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:13.5px;text-align:center;margin-bottom:18px}
 .dlg-logo{display:grid;place-items:center}
-.dlg-logo .aegis-logo{font-size:120px}
+.dlg-logo .scan-mark{width:120px}
 @media (max-width:760px){.nav-links{display:none}.dash{padding-top:34px}.more-item{flex-wrap:wrap}.more-item .go{margin-left:0}}
 
+.scan-mark{--scan-cyan:#49e7d0;position:relative;display:inline-grid;place-items:center;width:150px;aspect-ratio:1;border-radius:30%;overflow:hidden;isolation:isolate;color:#b4fff3;background:radial-gradient(circle at 50% 45%,rgba(73,231,208,.22),rgba(27,71,104,.28) 42%,rgba(9,16,35,.96) 78%);border:1px solid rgba(91,239,217,.32);box-shadow:0 18px 50px rgba(35,211,197,.12),inset 0 0 34px rgba(73,231,208,.09)}
+.scan-mark:before{content:"";position:absolute;inset:10%;border:1px solid rgba(109,240,225,.24);border-radius:50%}
+.scan-mark .scan-ring{position:absolute;inset:22%;border:2px solid rgba(103,239,221,.7);border-right-color:transparent;border-bottom-color:rgba(103,239,221,.18);border-radius:50%;animation:scanOrbit 5s linear infinite}
+.scan-mark .scan-beam{position:absolute;z-index:2;left:13%;right:13%;height:2px;top:50%;background:linear-gradient(90deg,transparent,#5dfff0 35%,#fff 50%,#5dfff0 65%,transparent);box-shadow:0 0 15px #49e7d0;animation:scanSweep 2.5s ease-in-out infinite alternate}
+.scan-mark .scan-brackets{z-index:3;font:700 40px/1 ui-monospace,Consolas,monospace;letter-spacing:-.12em;padding-right:.12em;text-shadow:0 0 20px rgba(73,231,208,.75)}
+.scan-mark .scan-dot{position:absolute;z-index:3;width:7px;height:7px;right:23%;top:26%;border-radius:50%;background:#a8fff2;box-shadow:0 0 0 5px rgba(73,231,208,.12),0 0 18px #49e7d0;animation:scanPulse 1.8s ease-in-out infinite}
+@keyframes scanOrbit{to{transform:rotate(360deg)}}@keyframes scanSweep{from{transform:translateY(-29px);opacity:.45}to{transform:translateY(29px);opacity:1}}@keyframes scanPulse{50%{transform:scale(.72);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.scan-mark .scan-ring,.scan-mark .scan-beam,.scan-mark .scan-dot{animation:none}}
 /* ═════════════ AEGIS PLAN VIEW ═════════════ */
 .tchip{display:inline-flex;align-items:center;gap:7px;font-weight:650;color:var(--ink)}
 .tchip i{width:9px;height:9px;border-radius:3px;background:var(--c,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--accent)) 22%,transparent);transform:rotate(45deg)}
@@ -206,7 +214,7 @@ dialog.dlg::backdrop{background:rgba(2,10,6,.62);backdrop-filter:blur(6px)}
   box-shadow:0 26px 70px -30px color-mix(in srgb,var(--c) 55%,transparent)}
 .agd-hero>*:not(canvas){position:relative;z-index:1}
 .agd-logo-wrap{flex:none;line-height:0;filter:drop-shadow(0 20px 40px rgba(0,0,0,.55))}
-.agd-logo-wrap .aegis-logo{font-size:clamp(170px,24vw,280px)}
+.agd-logo-wrap .scan-mark{width:clamp(170px,24vw,280px)}
 .agd-title small{display:block;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c);font-weight:700;margin-bottom:8px}
 .agd-title h1{font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(32px,5vw,54px);font-weight:600;letter-spacing:-.02em;line-height:1.05;margin-bottom:14px}
 .agd-badges{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
@@ -280,7 +288,6 @@ a.card-media{text-decoration:none}
 
 <main class="dash"><div class="wrap" id="app" aria-live="polite"><div class="sk" style="min-height:120px"></div></div></main>
 <script src="tunnels.js"></script>
-<script src="aegis-data.js"></script>
 <script src="bedrock-bg.js"></script>
 <script>
 (function(){
@@ -289,10 +296,8 @@ a.card-media{text-decoration:none}
   var KEY = 'cw-account';
   /* Every product in the catalogue. 'key' is matched (lower-case, letters+digits only) against the product name the server returns. */
   var CATALOGUE = [
-    { key: 'aegisanticheatstarter', name: 'Aegis-Anti-Cheat Starter', url: 'aegis-anti-cheat.html', logo: 'aegis',
-      blurb: 'Starter tier. Every new account automatically gets a free 3-hour trial key.' },
-    { key: 'aegis', name: 'Aegis-Anti-Cheat', url: 'aegis-anti-cheat.html', logo: 'aegis',
-      blurb: 'Keep your game fair. Spots combat cheats like KillAura and TriggerBot.' }
+    { key: 'aegisscan', name: 'AegisScan', url: 'aegis-scan.html', logo: 'scan',
+      blurb: 'AI-assisted static inspection for Java JAR archives, with Windows and Linux support planned.' }
   ];
   var root = document.getElementById('app');
   var state = { sess: null, data: null, err: '', loading: false, ticket: 0, view: null, bg: null };
@@ -345,14 +350,14 @@ a.card-media{text-decoration:none}
              trial_expires: p.trial_expires || '', servers: p.servers || 0,
              speed: typeof p.speed === 'number' ? p.speed : null };
   }
-  function tierDef(x){ return window.AegisData && /aegis/i.test(x.product) ? window.AegisData.tier(x.tier) : null; }
+  function tierDef(x){ return null; }
   function tierChip(x){
     if (!x.tier) return 'Purchased';
     var t = tierDef(x);
     return '<span class="tchip"' + (t ? ' style="--c:' + t.def.color + '"' : '') + '><i></i>' + esc(x.tier) + ' tier</span>';
   }
-  function logoHtml(item){ return item && item.logo === 'aegis' ? '<span class="aegis-logo" role="img" aria-label="' + esc(item.name) + ' logo"></span>' : '<span class="avatar" style="border-radius:16px">' + esc((item ? item.name : '?').charAt(0)) + '</span>'; }
-  function initLogos(){ if (window.AegisLogo) window.AegisLogo.init(); }
+  function logoHtml(item){ return item && item.logo === 'scan' ? '<span class="scan-mark" role="img" aria-label="AegisScan archive scanner"><span class="scan-ring"></span><span class="scan-beam"></span><span class="scan-brackets">{ }</span><span class="scan-dot"></span></span>' : '<span class="avatar" style="border-radius:16px">' + esc((item ? item.name : '?').charAt(0)) + '</span>'; }
+  function initLogos(){}
 
   function api(path){
     return Tunnels.fetch('perks', path, { credential: state.sess.session });
@@ -426,7 +431,7 @@ a.card-media{text-decoration:none}
       return;
     }
     var d = state.data || { purchases: [], perks: [] }, list = d.purchases, pe = pending();
-    if (pe && !list.some(function (x) { return String(x.order) === String(pe.order); })) list = [{ product: pe.product || 'Aegis-Anti-Cheat', tier: pe.tier || '', date: new Date(pe.ts).toISOString(), order: pe.order, amount: '', status: 'confirming payment', licence: '' }].concat(list);
+    if (pe && !list.some(function (x) { return String(x.order) === String(pe.order); })) list = [{ product: pe.product || 'AegisScan', tier: pe.tier || '', date: new Date(pe.ts).toISOString(), order: pe.order, amount: '', status: 'confirming payment', licence: '' }].concat(list);
     if (state.view != null && list[state.view]) { drawDetail(list[state.view]); return; }
     var last = list.length ? fmtDate(list[0].date) : '';
     var ledger = '<div class="ledger"><span><b>' + list.length + '</b> ' + (list.length === 1 ? 'product' : 'products') + ' owned</span>' +
@@ -556,16 +561,16 @@ a.card-media{text-decoration:none}
   }
 
   function showDetail(i, el){
-    var from = el && el.querySelector ? el.querySelector('.aegis-logo') : null;
+    var from = el && el.querySelector ? el.querySelector('.scan-mark') : null;
     function go(){ state.view = i; draw(); window.scrollTo(0, 0); }
     try { history.pushState({ v: i }, '', '#product'); } catch (e) {}
-    if (window.CWTransition) CWTransition.run(go, { logo: from, logoAfter: function () { return document.querySelector('.agd-hero .aegis-logo'); } });
+    if (window.CWTransition) CWTransition.run(go, { logo: from, logoAfter: function () { return document.querySelector('.agd-hero .scan-mark'); } });
     else go();
   }
   function closeDetail(){
-    var i = state.view, before = document.querySelector('.agd-hero .aegis-logo');
+    var i = state.view, before = document.querySelector('.agd-hero .scan-mark');
     function go(){ state.view = null; draw(); }
-    if (window.CWTransition) CWTransition.run(go, { logo: before, logoAfter: function () { return document.querySelector('.own[data-i="' + i + '"] .aegis-logo'); } });
+    if (window.CWTransition) CWTransition.run(go, { logo: before, logoAfter: function () { return document.querySelector('.own[data-i="' + i + '"] .scan-mark'); } });
     else go();
   }
   window.addEventListener('popstate', function () { if (state.view != null) closeDetail(); });
@@ -606,7 +611,6 @@ a.card-media{text-decoration:none}
   window.addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
 })();
 </script>
-<script src="aegis-logo.js" defer></script>
 <script src="auth.js" defer></script>
 <script>
 /* theme toggle (same behaviour as the home page) */

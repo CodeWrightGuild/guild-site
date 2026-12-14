@@ -70,6 +70,18 @@ a{color:inherit}
 .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
+/* AegisScan archive-scanner emblem */
+.scan-mark{--scan-cyan:#49e7d0;--scan-blue:#5d8cff;position:relative;display:inline-grid;place-items:center;width:clamp(116px,14vw,174px);aspect-ratio:1;border-radius:30%;overflow:hidden;isolation:isolate;color:#b4fff3;background:radial-gradient(circle at 50% 45%,rgba(73,231,208,.22),rgba(27,71,104,.28) 42%,rgba(9,16,35,.96) 78%);border:1px solid rgba(91,239,217,.32);box-shadow:0 18px 50px rgba(35,211,197,.12),inset 0 0 34px rgba(73,231,208,.09)}
+.scan-mark:before{content:"";position:absolute;inset:10%;border:1px solid rgba(109,240,225,.24);border-radius:50%;box-shadow:0 0 30px rgba(73,231,208,.12)}
+.scan-mark .scan-ring{position:absolute;inset:22%;border:2px solid rgba(103,239,221,.7);border-right-color:transparent;border-bottom-color:rgba(103,239,221,.18);border-radius:50%;animation:scanOrbit 5s linear infinite}
+.scan-mark .scan-beam{position:absolute;z-index:2;left:13%;right:13%;height:2px;top:50%;background:linear-gradient(90deg,transparent,#5dfff0 35%,#fff 50%,#5dfff0 65%,transparent);box-shadow:0 0 15px #49e7d0;animation:scanSweep 2.5s ease-in-out infinite alternate}
+.scan-mark .scan-brackets{z-index:3;font:700 clamp(30px,4vw,48px)/1 ui-monospace,Consolas,monospace;letter-spacing:-.12em;padding-right:.12em;text-shadow:0 0 20px rgba(73,231,208,.75)}
+.scan-mark .scan-dot{position:absolute;z-index:3;width:7px;height:7px;right:23%;top:26%;border-radius:50%;background:#a8fff2;box-shadow:0 0 0 5px rgba(73,231,208,.12),0 0 18px #49e7d0;animation:scanPulse 1.8s ease-in-out infinite}
+@keyframes scanOrbit{to{transform:rotate(360deg)}}
+@keyframes scanSweep{from{transform:translateY(-29px);opacity:.45}to{transform:translateY(29px);opacity:1}}
+@keyframes scanPulse{50%{transform:scale(.72);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.scan-mark .scan-ring,.scan-mark .scan-beam,.scan-mark .scan-dot{animation:none}}
+
 /* ═════════════ KEYFRAMES ═════════════ */
 @keyframes pageIn{from{opacity:0}to{opacity:1}}
 @keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
@@ -531,14 +543,16 @@ a.card-media{text-decoration:none}
   <div class="section-head" data-reveal><h2>The catalogue</h2><p>Apps, plugins and services — each one built and supported by the Guild.</p></div>
   <div class="grid">
     
-      <article class="card product">
-      <a class="card-media" href="aegis-anti-cheat.html" aria-label="Open Aegis-Anti-Cheat"><span class="aegis-logo" role="img" aria-label="Aegis-Anti-Cheat logo"></span></a>
+      <article class="card product aegisscan-card">
+      <a class="card-media" href="aegis-scan.html" aria-label="Explore AegisScan">
+        <span class="scan-mark" role="img" aria-label="AegisScan animated archive scanner mark"><span class="scan-ring"></span><span class="scan-beam"></span><span class="scan-brackets">{ }</span><span class="scan-dot"></span></span>
+      </a>
       <div class="card-body">
-        <div class="cat">Security &middot; Gaming &middot; Minecraft</div>
-        <h3><a href="aegis-anti-cheat.html">Aegis-Anti-Cheat</a></h3>
-        <p class="desc">A Minecraft anti-cheat that keeps your server fair. Aegis spots combat cheats like KillAura and TriggerBot, then alerts your staff or punishes automatically.</p>
+        <div class="cat">Security &middot; Java &middot; Windows + Linux</div>
+        <h3><a href="aegis-scan.html">AegisScan</a></h3>
+        <p class="desc">A planned AI-assisted static scanner for Java JARs. Unpacks archives for inspection and looks for suspicious code, embedded payloads, and malware indicators — even in obfuscated projects.</p>
         <div class="buy-row">
-          <a class="btn btn-primary buy-btn" href="aegis-anti-cheat.html">View product <span class="arr">&rarr;</span></a>
+          <a class="btn btn-primary buy-btn" href="aegis-scan.html">Explore AegisScan <span class="arr">&rarr;</span></a>
         </div>
       </div>
     </article>
@@ -868,7 +882,7 @@ a.card-media{text-decoration:none}
       card.setAttribute('data-spot', '');   // cursor-following glow + border light
       card.setAttribute('data-tilt', '');   // gentle 3D tilt
       var media = card.querySelector('.card-media');
-      if (media && !media.querySelector('img') && !media.querySelector('.seal') && !media.querySelector('.aegis-logo')) {
+      if (media && !media.querySelector('img') && !media.querySelector('.seal') && !media.querySelector('.scan-mark')) {
         media.insertAdjacentHTML('afterbegin',
           '<svg class="seal" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
           '<circle class="base" cx="60" cy="60" r="52"/>' +
@@ -882,7 +896,6 @@ a.card-media{text-decoration:none}
   })();
 })();
 </script>
-<script src="aegis-logo.js" defer></script>
 <script src="auth.js" defer></script>
 </body></html>
 

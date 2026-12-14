@@ -31,3 +31,8 @@ Previously the strict mode filter was the most common reason the dashboard showe
 ## Front end behaviour
 - Checkout: PayPal Buttons appear without website sign-in. The browser uses a random order-specific claim ticket to poll until the licence arrives, then shows Copy and Save .txt actions. Guest licences are owned by the verified PayPal payer email.
 - Dashboard: shows each product with its licence (masked, Reveal/Copy) and perks; while any order is unpaid or has no licence yet it refreshes every 5 s.
+
+
+## Current catalogue product
+
+The active product identifier is `AegisScan`; licence file mappings use IDs such as `AegisScan-Starter` or `AegisScan-Network`. The previous product URL remains only as a redirect to `aegis-scan.html` so old bookmarks do not break.
