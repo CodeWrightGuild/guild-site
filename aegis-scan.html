@@ -4,30 +4,327 @@
 <meta charset="utf-8">
 <script src="transitions.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AegisScan is a planned AI-assisted static security scanner for Java JAR archives on Windows and Linux.">
+<meta name="description" content="Upload a Java JAR and get a verdict on viruses and trojans. AegisScan reads the code without running it, then deletes your file.">
 <meta name="theme-color" content="#07131d">
-<title>AegisScan — Java archive security | Codewright Guild</title>
+<title>AegisScan — check a JAR for trojans | Codewright Guild</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b202b'/%3E%3Cpath d='M13 32h38M32 13v38' stroke='%2349e7d0' stroke-width='3' opacity='.35'/%3E%3Cpath d='M21 19h-7v26h7M43 19h7v26h-7' fill='none' stroke='%2349e7d0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--bg:#07131d;--panel:#0d202b;--panel2:#102b38;--text:#e8f4f5;--muted:#9ab0b9;--line:rgba(148,190,199,.16);--cyan:#49e7d0;--blue:#5d8cff;--lime:#c8ff8b;--grad:linear-gradient(115deg,#49e7d0,#5d8cff 55%,#c8ff8b)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 4%,rgba(55,195,187,.14),transparent 31%),radial-gradient(ellipse at 9% 38%,rgba(74,124,255,.1),transparent 34%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 44px));margin:auto}.nav{position:sticky;top:0;z-index:20;background:rgba(7,19,29,.84);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.nav-in{height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em}.brand-dot{width:12px;height:12px;background:var(--grad);border-radius:4px;box-shadow:0 0 20px rgba(73,231,208,.7)}.nav-links{display:flex;gap:24px;color:var(--muted);font-size:14px}.nav-links a:hover{color:var(--cyan)}.nav-auth-slot{margin-left:14px}.hero{position:relative;overflow:hidden;padding:94px 0 78px}.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:50px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}.eyebrow:before{content:"";width:22px;height:1px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}h1{max-width:750px;margin:18px 0 20px;font-size:clamp(48px,7vw,80px);line-height:.99;letter-spacing:-.065em}.grad{color:transparent;background:var(--grad);background-clip:text;-webkit-background-clip:text}.lead{max-width:620px;color:var(--muted);font-size:18px;line-height:1.7}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:12px 18px;font-weight:750;font-size:14px;border:1px solid var(--line);transition:transform .2s,border-color .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);border-color:rgba(73,231,208,.6)}.btn-primary{background:linear-gradient(115deg,#49e7d0,#5d8cff);color:#05141b;border:0;box-shadow:0 10px 30px rgba(73,231,208,.18)}.btn-ghost{background:rgba(255,255,255,.025);color:var(--text)}.hero-visual{min-height:410px;position:relative;display:grid;place-items:center}.scan-halo{position:absolute;width:min(390px,90%);aspect-ratio:1;border:1px solid rgba(73,231,208,.18);border-radius:50%;box-shadow:0 0 70px rgba(73,231,208,.1),inset 0 0 50px rgba(73,231,208,.05);animation:halo 7s ease-in-out infinite}.scan-halo:before,.scan-halo:after{content:"";position:absolute;inset:12%;border:1px dashed rgba(93,140,255,.35);border-radius:50%;animation:orbit 22s linear infinite}.scan-halo:after{inset:25%;border-style:solid;border-color:rgba(200,255,139,.27);animation-direction:reverse;animation-duration:14s}.scan-emblem{view-transition-name:aegis-scan-mark;position:relative;width:220px;aspect-ratio:1;border-radius:34%;display:grid;place-items:center;background:radial-gradient(circle,rgba(73,231,208,.2),rgba(17,50,66,.9) 68%);border:1px solid rgba(73,231,208,.36);box-shadow:0 0 65px rgba(73,231,208,.17),inset 0 0 38px rgba(73,231,208,.12)}.scan-emblem .scan-ring{position:absolute;inset:17%;border:2px solid rgba(73,231,208,.72);border-left-color:transparent;border-bottom-color:rgba(73,231,208,.18);border-radius:50%;animation:orbit 8s linear infinite}.scan-emblem .code{font:800 62px/1 ui-monospace,Consolas,monospace;color:#b8fff4;letter-spacing:-.13em;padding-right:.13em;text-shadow:0 0 25px rgba(73,231,208,.7)}.scan-ray{position:absolute;left:10%;right:10%;top:50%;height:2px;background:linear-gradient(90deg,transparent,#49e7d0,#fff,#49e7d0,transparent);box-shadow:0 0 20px #49e7d0;animation:ray 2.4s ease-in-out infinite alternate}.float-tag{position:absolute;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(13,32,43,.88);color:#cce2e5;font:12px ui-monospace,monospace;box-shadow:0 12px 35px rgba(0,0,0,.2)}.tag-jar{top:47px;left:0}.tag-class{right:-2px;bottom:68px}.tag-safe{bottom:18px;left:38px;color:var(--lime)}.section{padding:76px 0;border-top:1px solid var(--line)}.section-head{max-width:720px;margin-bottom:30px}.kicker{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.section h2{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.045em;margin:9px 0 13px}.section-head p{color:var(--muted);margin:0}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.step,.feature,.notice{background:linear-gradient(160deg,rgba(16,43,56,.9),rgba(9,27,38,.82));border:1px solid var(--line);border-radius:18px;padding:22px}.step-num{color:var(--cyan);font:700 12px ui-monospace,monospace}.step h3,.feature h3{margin:13px 0 7px;font-size:17px}.step p,.feature p{color:var(--muted);font-size:14px;margin:0}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(73,231,208,.1);color:var(--cyan);font:700 20px ui-monospace,monospace}.pipeline{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}.pipeline-visual{background:#06121a;border:1px solid rgba(73,231,208,.2);border-radius:18px;padding:24px;overflow:hidden}.terminal-top{display:flex;gap:6px;margin-bottom:24px}.terminal-top i{display:block;width:8px;height:8px;border-radius:50%;background:#42616c}.pipeline-line{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid rgba(148,190,199,.12);font:13px ui-monospace,monospace;color:#b9d2d7}.pipeline-line b{margin-left:auto;color:var(--lime);font-weight:600}.progress{height:3px;background:#142b34;border-radius:10px;overflow:hidden;margin-top:18px}.progress:after{content:"";display:block;width:38%;height:100%;background:var(--grad);animation:progress 3.5s ease-in-out infinite alternate}.notice{border-color:rgba(200,255,139,.2);background:rgba(200,255,139,.045)}.notice h3{margin:0 0 8px;color:var(--lime)}.notice p{color:var(--muted);margin:0}.footer{padding:34px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.footer-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.status-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(200,255,139,.22);border-radius:999px;color:var(--lime);font-size:12px;font-weight:700}.status-pill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
 @keyframes orbit{to{transform:rotate(360deg)}}@keyframes ray{from{transform:translateY(-42px);opacity:.3}to{transform:translateY(42px);opacity:1}}@keyframes halo{50%{transform:scale(1.035);opacity:.75}}@keyframes progress{to{transform:translateX(160%)}}@media(max-width:850px){.hero-grid,.pipeline{grid-template-columns:1fr}.hero{padding-top:65px}.hero-visual{min-height:340px}.steps{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.wrap{width:min(100% - 30px,1120px)}.nav-links{gap:12px;font-size:12px}.nav-in{height:62px}.nav-auth-slot{display:none}h1{font-size:48px}.steps,.features{grid-template-columns:1fr}.hero-visual{min-height:285px}.scan-emblem{width:170px}.tag-jar{top:8px}.tag-class{right:0;bottom:25px}.tag-safe{bottom:0;left:10px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.hero{padding:70px 0 54px}.scanner{margin-top:-6px}.card{background:linear-gradient(160deg,rgba(16,43,56,.92),rgba(9,27,38,.86));border:1px solid var(--line);border-radius:20px;padding:26px}
+.scan-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;align-items:start}
+.drop{position:relative;display:grid;place-items:center;text-align:center;min-height:230px;border:2px dashed rgba(73,231,208,.35);border-radius:16px;padding:26px;background:rgba(6,18,26,.55);cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over,.drop:focus-visible{border-color:var(--cyan);background:rgba(73,231,208,.06);outline:none}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop b{display:block;font-size:18px;margin:8px 0 4px}.drop small{color:var(--muted)}.drop .ico{font:800 34px/1 ui-monospace,monospace;color:var(--cyan)}
+.filebox{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}.fname{font:600 14px ui-monospace,monospace;color:#cce2e5;word-break:break-all}.fsize{color:var(--muted);font-size:13px}
+.btn[disabled]{opacity:.45;pointer-events:none}.btn-sm{padding:8px 13px;font-size:13px}
+.meter{height:6px;background:#142b34;border-radius:9px;overflow:hidden;margin-top:16px}.meter i{display:block;height:100%;width:0;background:var(--grad);transition:width .25s}
+.meter.busy i{width:35%!important;animation:progress 1.6s ease-in-out infinite alternate}
+.status-line{min-height:22px;margin-top:10px;font-size:14px;color:var(--muted)}.status-line.err{color:#ff9b9b}
+.side h3{margin:0 0 4px;font-size:15px}.side p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
+.quota{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px}.quota big{font-size:40px;font-weight:800;letter-spacing:-.04em;color:var(--lime);line-height:1}.quota span{color:var(--muted);font-size:13px}
+.field{display:flex;gap:8px}.field input{flex:1;min-width:0;background:#06121a;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:13px ui-monospace,monospace}.field input:focus{outline:none;border-color:var(--cyan)}
+.tiny{font-size:12.5px;color:var(--muted);margin-top:10px}.tiny a{color:var(--cyan)}
+.result{margin-top:20px;border-radius:16px;border:1px solid var(--line);overflow:hidden}.result[hidden]{display:none}
+.verdict{display:flex;align-items:center;gap:16px;padding:20px 22px;flex-wrap:wrap}.v-badge{font:800 13px ui-monospace,monospace;letter-spacing:.1em;padding:7px 12px;border-radius:9px}
+.verdict h3{margin:0;font-size:22px;letter-spacing:-.03em}.verdict p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.v-clean{background:rgba(200,255,139,.06)}.v-clean .v-badge{background:rgba(200,255,139,.18);color:var(--lime)}
+.v-suspicious{background:rgba(255,196,87,.07)}.v-suspicious .v-badge{background:rgba(255,196,87,.2);color:#ffc457}
+.v-malicious{background:rgba(255,107,107,.09)}.v-malicious .v-badge{background:rgba(255,107,107,.22);color:#ff8a8a}
+.v-incomplete{background:rgba(148,190,199,.07)}.v-incomplete .v-badge{background:rgba(148,190,199,.18);color:#b9d2d7}
+.findings{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.findings li{padding:13px 22px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.findings li:last-child{border-bottom:0}.sev{min-width:62px;text-align:center;font:700 11px ui-monospace,monospace;text-transform:uppercase;padding:3px 7px;border-radius:6px;align-self:start;margin-top:2px}
+.sev-high{background:rgba(255,107,107,.2);color:#ff8a8a}.sev-medium{background:rgba(255,196,87,.2);color:#ffc457}.sev-low{background:rgba(148,190,199,.16);color:#b9d2d7}
+.where{font:12.5px ui-monospace,monospace;color:var(--muted);word-break:break-all;grid-column:2}.why{grid-column:2;color:#cce2e5}
+.result-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.plan{display:flex;flex-direction:column;background:linear-gradient(160deg,rgba(16,43,56,.9),rgba(9,27,38,.82));border:1px solid var(--line);border-radius:18px;padding:22px}
+.plan.best{border-color:rgba(73,231,208,.55);box-shadow:0 0 40px rgba(73,231,208,.1)}.plan .flag{align-self:flex-start;font:800 10px ui-monospace,monospace;letter-spacing:.12em;color:#05141b;background:var(--grad);padding:4px 8px;border-radius:6px;margin-bottom:10px}
+.plan h3{margin:0;font-size:17px}.price{font-size:38px;font-weight:800;letter-spacing:-.05em;margin:8px 0 2px}.price small{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0}.plan ul{list-style:none;padding:0;margin:12px 0 18px;color:var(--muted);font-size:14px;flex:1}.plan li{padding:4px 0}.plan li:before{content:"✓ ";color:var(--cyan)}
+.buybox{margin-top:18px}.buybox[hidden]{display:none}.buybox .card{max-width:520px}#paypal-btns{margin-top:12px;min-height:44px}
+.keybox{font:700 16px ui-monospace,monospace;background:#06121a;border:1px solid rgba(200,255,139,.35);border-radius:10px;padding:12px;word-break:break-all;color:var(--lime);margin:10px 0}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.cat{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}.cat b{display:block;margin-bottom:2px}.cat span{color:var(--muted);font-size:13px}
+.faq details{border-top:1px solid var(--line);padding:14px 0}.faq summary{cursor:pointer;font-weight:700;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";float:right;color:var(--cyan)}.faq details[open] summary:after{content:"–"}.faq p{color:var(--muted);margin:8px 0 0;font-size:15px}
+.demo-bar{background:rgba(255,196,87,.12);color:#ffc457;text-align:center;font-size:13px;padding:6px}
+@media(max-width:900px){.scan-grid{grid-template-columns:1fr}.plans{grid-template-columns:repeat(2,1fr)}.cats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.brand{white-space:nowrap}.nav-links a:nth-child(3){display:none}.plans,.cats{grid-template-columns:1fr}.card{padding:18px}.hero{padding:44px 0 36px}.verdict{padding:16px}.findings li,.result-foot{padding-left:16px;padding-right:16px}}
+
 </style>
 </head>
 <body>
-<nav class="nav"><div class="wrap nav-in"><a class="brand" href="index.html"><span class="brand-dot"></span>Codewright Guild</a><div class="nav-links"><a href="index.html#catalogue">Catalogue</a><a href="dashboard.html">Dashboard</a><a href="index.html#contact">Contact</a></div><div class="nav-auth-slot"></div></div></nav>
+<div class="demo-bar" id="demoBar" hidden>Demo mode: results below are made up so you can see the layout. Nothing is uploaded.</div>
+<nav class="nav"><div class="wrap nav-in"><a class="brand" href="index.html"><span class="brand-dot"></span>Codewright Guild</a><div class="nav-links"><a href="#scan">Scan a JAR</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="dashboard.html">Dashboard</a></div><div class="nav-auth-slot"></div></div></nav>
 <main>
 <section class="hero"><div class="wrap hero-grid"><div>
   <div class="eyebrow">Java archive security · Windows + Linux</div>
-  <h1>Look inside the JAR.<br><span class="grad">Find what shouldn’t be there.</span></h1>
-  <p class="lead">AegisScan is a planned AI-assisted security tool for inspecting Java archives. It will unpack JAR files as ZIP archives, inspect their contents and code, and surface indicators that may point to viruses, trojans, or other suspicious behaviour — whether the code is readable or obfuscated.</p>
-  <div class="actions"><a class="btn btn-primary" href="mailto:hello@codewrightguild.com?subject=AegisScan%20early%20access">Request early access <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#how-it-works">How it works</a></div>
-  <p style="margin-top:20px"><span class="status-pill">In development · Static analysis concept</span></p>
-</div><div class="hero-visual" aria-label="Animated AegisScan archive scanning illustration"><div class="scan-halo"></div><div class="scan-emblem"><span class="scan-ring"></span><span class="code">{ }</span><span class="scan-ray"></span></div><span class="float-tag tag-jar">archive.jar</span><span class="float-tag tag-class">/classes/*.class</span><span class="float-tag tag-safe">STATIC INSPECTION</span></div></div></section>
-<section class="section" id="how-it-works"><div class="wrap"><div class="section-head"><div class="kicker">Inspection pipeline</div><h2>From archive to understandable findings.</h2><p>The intended workflow focuses on examining the files inside a Java archive without launching its code.</p></div><div class="steps"><article class="step"><span class="step-num">01 / INPUT</span><h3>Choose a JAR</h3><p>Select a Java archive from your Windows or Linux machine.</p></article><article class="step"><span class="step-num">02 / EXTRACT</span><h3>Unpack as ZIP</h3><p>Read the archive structure and extract its classes, resources, and metadata for inspection.</p></article><article class="step"><span class="step-num">03 / INSPECT</span><h3>Analyse contents</h3><p>Examine code and resources for suspicious patterns, embedded payloads, and indicators.</p></article><article class="step"><span class="step-num">04 / REPORT</span><h3>Review findings</h3><p>Present flagged files, reasons, and a clear summary for a person to review.</p></article></div></div></section>
-<section class="section"><div class="wrap"><div class="section-head"><div class="kicker">Designed capabilities</div><h2>Readable results, even when code isn’t readable.</h2><p>These are product goals, not claims of a finished detection engine. The quality of results will depend on the rules and analysis models that are implemented and validated.</p></div><div class="features"><article class="feature"><span class="feature-icon">{ }</span><h3>Obfuscated-code inspection</h3><p>Inspect class structure and bytecode-derived indicators when names and source formatting have been altered.</p></article><article class="feature"><span class="feature-icon">⌕</span><h3>Virus & trojan indicators</h3><p>Look for suspicious code patterns, risky behaviours, and known indicators that merit closer review.</p></article><article class="feature"><span class="feature-icon">▤</span><h3>Archive visibility</h3><p>Show the JAR’s file tree and help identify unusual classes, resources, and bundled components.</p></article></div></div></section>
-<section class="section"><div class="wrap pipeline"><div class="pipeline-visual"><div class="terminal-top"><i></i><i></i><i></i></div><div class="pipeline-line">01&nbsp; archive.jar <b>LOADED</b></div><div class="pipeline-line">02&nbsp; ZIP container <b>UNPACKED</b></div><div class="pipeline-line">03&nbsp; Java classes <b>INSPECT</b></div><div class="pipeline-line">04&nbsp; report.json <b>GENERATE</b></div><div class="progress"></div></div><div class="notice"><h3>Important: static analysis is not a guarantee.</h3><p>AegisScan is still being developed. It is intended to inspect archive contents rather than execute the JAR, but no scanner can promise to detect every malicious file. Do not treat a clean result as proof that a file is safe, and continue using trusted endpoint protection and safe handling practices.</p></div></div></section>
+  <h1>Look inside the JAR.<br><span class="grad">Before you run it.</span></h1>
+  <p class="lead">Upload a Java archive and AegisScan reads it as a ZIP, then checks the code for token stealers, RATs, downloaders and other trojans, even when the code is obfuscated. Your file is never run, and it is deleted as soon as the check ends.</p>
+  <div class="actions"><a class="btn btn-primary" href="#scan">Scan a JAR <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#how-it-works">How it works</a></div>
+  <p style="margin-top:20px"><span class="status-pill" id="statusPill">Early access · checking server…</span></p>
+</div><div class="hero-visual" aria-hidden="true"><div class="scan-halo"></div><div class="scan-emblem"><span class="scan-ring"></span><span class="code">{ }</span><span class="scan-ray"></span></div><span class="float-tag tag-jar">archive.jar</span><span class="float-tag tag-class">/classes/*.class</span><span class="float-tag tag-safe">NEVER EXECUTED</span></div></div></section>
+
+<section class="section scanner" id="scan"><div class="wrap">
+ <div class="section-head"><div class="kicker">Scan a file</div><h2>Drop a JAR, get a verdict.</h2><p>Every new visitor gets a few free checks. After that, a paid check is used up only when a scan finishes.</p></div>
+ <div class="scan-grid">
+  <div class="card">
+   <label class="drop" id="drop" tabindex="0"><input type="file" id="file" accept=".jar,.zip,application/java-archive,application/zip"><div><div class="ico">{ }</div><b id="dropTitle">Drop a .jar file here, or click to choose</b><small>Up to <span id="maxMb">50</span> MB · stays private · deleted after the check</small></div></label>
+   <div class="filebox" id="filebox" hidden><div><div class="fname" id="fname"></div><div class="fsize" id="fsize"></div></div><div><button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Remove</button> <button class="btn btn-primary" id="scanBtn" type="button">Scan this file</button></div></div>
+   <div class="meter" id="meter" hidden><i></i></div>
+   <div class="status-line" id="status" role="status" aria-live="polite"></div>
+   <div class="result" id="result" hidden></div>
+  </div>
+  <aside class="card side">
+   <h3>Your checks</h3><p>Free checks are counted per network address to stop abuse.</p>
+   <div class="quota"><big id="qNum">–</big><span id="qLabel">loading…</span></div>
+   <h3>Have a licence key?</h3><p>Paste it to use the checks you bought.</p>
+   <div class="field"><input id="licIn" placeholder="AEGIS-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="80"><button class="btn btn-ghost btn-sm" id="licBtn" type="button">Use</button></div>
+   <p class="tiny" id="licMsg"></p>
+   <p class="tiny">No key yet? <a href="#pricing">See pricing</a>.</p>
+  </aside>
+ </div>
+</div></section>
+
+<section class="section" id="how-it-works"><div class="wrap"><div class="section-head"><div class="kicker">How it works</div><h2>Static analysis only. Nothing runs.</h2><p>Your file is opened as a ZIP and its bytecode is read like text. We never start the program, so a virus inside can't do anything.</p></div><div class="steps"><article class="step"><span class="step-num">01 / UPLOAD</span><h3>Send the JAR</h3><p>It travels over an encrypted link to a private scanning machine.</p></article><article class="step"><span class="step-num">02 / UNPACK</span><h3>Read it as a ZIP</h3><p>Classes, resources, nested JARs and metadata are listed and read, with limits that stop zip bombs.</p></article><article class="step"><span class="step-num">03 / ANALYSE</span><h3>AI reads the code</h3><p>A neural network and a code language model flag code that behaves like known trojans or looks unlike normal code.</p></article><article class="step"><span class="step-num">04 / VERDICT</span><h3>Report, then delete</h3><p>You get the verdict and the reasons. The file is deleted straight after.</p></article></div></div></section>
+
+<section class="section"><div class="wrap"><div class="section-head"><div class="kicker">What it looks for</div><h2>Behaviour, not just names.</h2><p>Renamed classes and scrambled strings don't hide what code does with the network, files and your account data.</p></div>
+<div class="cats"><div class="cat"><b>Token stealers</b><span>Reads game or app session tokens and sends them out.</span></div><div class="cat"><b>Credential stealers</b><span>Browser passwords, cookies, Discord tokens, wallets.</span></div><div class="cat"><b>RATs</b><span>Remote control: shells, screenshots, key logging.</span></div><div class="cat"><b>Downloaders</b><span>Fetches and runs a second stage from a server or webhook.</span></div><div class="cat"><b>Persistence</b><span>Installs itself to start again, or infects other JARs.</span></div><div class="cat"><b>Ransomware</b><span>Encrypts or wipes files.</span></div><div class="cat"><b>Crypto miners</b><span>Uses your CPU to mine in the background.</span></div><div class="cat"><b>Spyware</b><span>Collects system and personal data quietly.</span></div></div></div></section>
+
+<section class="section" id="pricing"><div class="wrap"><div class="section-head"><div class="kicker">Pricing</div><h2>Pay only for what you check.</h2><p>One-time packs, no subscription needed. Your licence key arrives right after payment and is also shown on your dashboard.</p></div>
+<div class="plans" id="plans"></div>
+<div class="buybox" id="buybox" hidden><div class="card"><h3 id="buyTitle" style="margin:0 0 4px"></h3><p class="tiny" style="margin:0 0 8px">Pay with PayPal or a card. No account needed.</p><div id="paypal-btns"></div><div class="status-line" id="buyStatus" role="status" aria-live="polite"></div><div id="keyArea" hidden><p style="margin:12px 0 0">Payment received. Your licence key:</p><div class="keybox" id="keyText"></div><button class="btn btn-primary btn-sm" id="keyUse" type="button">Use this key now</button> <button class="btn btn-ghost btn-sm" id="keyCopy" type="button">Copy</button> <button class="btn btn-ghost btn-sm" id="keySave" type="button">Save .txt</button><p class="tiny">Keep it somewhere safe: anyone with the key can use your checks.</p></div></div></div>
+<p class="tiny" style="margin-top:16px">Prices in USD. Taxes and PayPal fees are handled at checkout. Fair use on monthly passes: up to 200 files and 50 MB per file.</p></div></section>
+
+<section class="section"><div class="wrap pipeline"><div class="pipeline-visual"><div class="terminal-top"><i></i><i></i><i></i></div><div class="pipeline-line">01&nbsp; archive.jar <b>RECEIVED</b></div><div class="pipeline-line">02&nbsp; ZIP container <b>UNPACKED</b></div><div class="pipeline-line">03&nbsp; Java classes <b>READ, NOT RUN</b></div><div class="pipeline-line">04&nbsp; verdict + reasons <b>SENT</b></div><div class="pipeline-line">05&nbsp; your file <b>DELETED</b></div><div class="progress"></div></div><div class="notice"><h3>A clean result is not a guarantee.</h3><p>AegisScan is an AI-assisted scanner and it is still young. It can miss new or heavily disguised malware, and it can flag harmless code as suspicious. Treat the verdict as a strong hint: only run files you trust, keep your usual antivirus on, and ask the author when something is flagged.</p></div></div></section>
+
+<section class="section faq" id="faq"><div class="wrap"><div class="section-head"><div class="kicker">Questions</div><h2>Good to know.</h2></div>
+<details><summary>Is my file kept?</summary><p>No. It is read, checked and deleted as soon as the check finishes, even if it fails. We keep only a short log: the time, your network address (for the free-check limit) and the verdict.</p></details>
+<details><summary>Do you run my JAR?</summary><p>Never. The code is read as data, not started. Nothing from your file executes on our machine.</p></details>
+<details><summary>What does "Suspicious" mean?</summary><p>The code does things that trojans often do, or looks unlike normal code, but there isn't enough evidence to call it malicious. Read the reasons and the places in the code it points to.</p></details>
+<details><summary>What does "Incomplete" mean?</summary><p>Something stopped us reading all of it: a damaged archive, a password-protected ZIP, or a file nested too deep. An incomplete check does not use up a paid check.</p></details>
+<details><summary>Will it find obfuscated malware?</summary><p>It is built to. It judges what the code does, not what things are called, and it is trained on obfuscated code. But heavy disguise can still get past it, so a clean result is never proof.</p></details>
+<details><summary>Why is there a free-check limit?</summary><p>Without one, people would use the free checks over and over. It is counted per network address.</p></details>
+</div></section>
 </main>
 <footer class="footer"><div class="wrap footer-in"><span>© Codewright Guild · AegisScan</span><span><a href="privacy.html">Privacy</a> · <a href="index.html#contact">Contact</a> · <a href="dashboard.html">Dashboard</a></span></div></footer>
+<script src="tunnels.js"></script>
+<script>
+(function(){'use strict';
+var CFG={
+  MAX_MB:50,
+  PAYPAL_CLIENT_ID:'',      /* put your PayPal client id here (the same one payserver uses) to turn the Buy buttons on */
+  CONTACT:'hello@codewrightguild.com'
+};
+/* Display prices. payserver prices each order itself, so keep these equal to its price list. */
+var PLANS=[
+  {id:'Single',name:'Single check',price:3,unit:'one file',feats:['1 file check','Full report','Never expires']},
+  {id:'Pack10',name:'10 checks',price:15,unit:'$1.50 each',feats:['10 file checks','Full report','Never expires']},
+  {id:'Pack40',name:'40 checks',price:25,unit:'about $0.63 each',best:true,feats:['40 file checks','Full report','Never expires']},
+  {id:'Monthly',name:'Monthly pass',price:49,unit:'per month',feats:['Unlimited checks (fair use 200)','Priority queue','Cancel any time']}
+];
+var demo=/[?&]demo\b/.test(location.search);
+var $=function(i){return document.getElementById(i)};
+var state={file:null,busy:false,lic:'',quota:null};
+try{state.lic=localStorage.getItem('aegis-licence')||''}catch(e){}
+
+function fmt(n){return n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB'}
+function setStatus(t,err){var s=$('status');s.textContent=t||'';s.className='status-line'+(err?' err':'')}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+/* ---------- backend calls (the demo versions make up plausible answers) ---------- */
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function getQuota(){
+  if(demo){await sleep(300);return {free_left:2,free_total:3,credits:state.lic?38:0,plan:state.lic?'40 checks':'',max_mb:CFG.MAX_MB}}
+  return Tunnels.json('pay','/api/scan-quota',{licence:state.lic||undefined});
+}
+async function doScan(file){
+  if(demo){
+    for(var i=1;i<=10;i++){await sleep(120);progress(i/10)}
+    await sleep(900);
+    return {status:200,json:{verdict:'suspicious',score:0.71,classes:214,deleted:true,left:{free:1,credits:0},
+      summary:'The code reads the game session token and sends data to a Discord webhook.',
+      findings:[
+       {severity:'high',kind:'tokenstealer',class:'a/b/c/D',method:'run',reason:'Reads the Minecraft session token, then makes a network request to a webhook address.'},
+       {severity:'medium',kind:'downloader',class:'a/b/e/F',method:'<clinit>',reason:'Downloads bytes from a web address and loads them as code at run time.'},
+       {severity:'low',kind:'',class:'a/b/g/H',method:'x',reason:'Hidden strings: this method is far more unusual than clean code (language model score 8.1 vs normal 4.8).'}]}};
+  }
+  var h={};if(state.lic)h['X-Licence']=state.lic;
+  return Tunnels.upload('pay','/api/scan',file,h,progress);
+}
+function progress(p){var m=$('meter');m.hidden=false;m.classList.remove('busy');m.firstElementChild.style.width=(p*100)+'%';if(p>=1){m.classList.add('busy');setStatus('Uploaded. Analysing the code…')}else setStatus('Uploading… '+Math.round(p*100)+'%')}
+
+/* ---------- quota panel ---------- */
+function showQuota(q){
+  state.quota=q;
+  var n=$('qNum'),l=$('qLabel');
+  if(!q){n.textContent='–';l.textContent='server not reachable';return}
+  if(q.unlimited){n.textContent='∞';l.textContent='monthly pass'+(q.until?' until '+q.until:'');return}
+  var total=(q.free_left||0)+(q.credits||0);
+  n.textContent=total;
+  l.textContent=q.credits?(q.credits+' paid + '+(q.free_left||0)+' free left'):'free checks left'+(q.free_total?' of '+q.free_total:'');
+  if(q.max_mb){CFG.MAX_MB=q.max_mb;$('maxMb').textContent=q.max_mb}
+}
+async function refreshQuota(){
+  try{showQuota(await getQuota());setPill(true)}catch(e){showQuota(null);setPill(false)}
+}
+function setPill(on){var p=$('statusPill');p.textContent=on?(demo?'Demo mode':'Early access · scanner online'):'Early access · scanner offline right now';p.style.color=on?'':'#ffc457';p.style.borderColor=on?'':'rgba(255,196,87,.3)'}
+
+/* ---------- file choice ---------- */
+function pick(f){
+  $('result').hidden=true;setStatus('');$('meter').hidden=true;
+  if(!f){state.file=null;$('filebox').hidden=true;return}
+  var ok=/\.(jar|zip)$/i.test(f.name);
+  if(!ok){setStatus('Please choose a .jar file.',true);return}
+  if(f.size>CFG.MAX_MB*1048576){setStatus('That file is '+fmt(f.size)+'. The limit is '+CFG.MAX_MB+' MB.',true);return}
+  if(f.size<22){setStatus('That file is empty.',true);return}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var b=new Uint8Array(rd.result);
+    if(!(b[0]===0x50&&b[1]===0x4b)){setStatus('That does not look like a ZIP/JAR file (it should start with "PK").',true);return}
+    state.file=f;$('fname').textContent=f.name;$('fsize').textContent=fmt(f.size);$('filebox').hidden=false;$('scanBtn').disabled=false;setStatus('');
+  };
+  rd.readAsArrayBuffer(f.slice(0,4));
+}
+var drop=$('drop');
+$('file').addEventListener('change',function(e){pick(e.target.files[0])});
+['dragenter','dragover'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)pick(f)});
+drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+$('clearBtn').onclick=function(){$('file').value='';pick(null)};
+
+/* ---------- scanning ---------- */
+var KIND={tokenstealer:'Token stealer',credentialstealer:'Credential stealer',rat:'Remote access trojan',downloader:'Downloader',persistence:'Persistence / spreading',ransomware:'Ransomware',cryptominer:'Crypto miner',spyware:'Spyware'};
+var VERD={clean:['CLEAN','No threats found','Nothing in this file looked like a trojan. That lowers the risk but is not proof it is safe.'],
+ suspicious:['SUSPICIOUS','Looks suspicious','Some code behaves like a trojan or is very unusual. Read the reasons below before you run this file.'],
+ malicious:['MALICIOUS','Likely malicious','This file contains code that matches known trojan behaviour. Do not run it.'],
+ incomplete:['INCOMPLETE','Could not check everything','Part of the file could not be read, so the result may be missing something. This did not use up a paid check.']};
+function renderResult(d){
+  var r=$('result');r.textContent='';r.hidden=false;
+  var v=VERD[d.verdict]||VERD.incomplete;
+  r.className='result v-'+(VERD[d.verdict]?d.verdict:'incomplete');
+  var top=el('div','verdict');top.appendChild(el('span','v-badge',v[0]));
+  var t=el('div');t.appendChild(el('h3','',v[1]));t.appendChild(el('p','',d.summary||v[2]));top.appendChild(t);r.appendChild(top);
+  var fs=Array.isArray(d.findings)?d.findings.slice(0,50):[];
+  if(fs.length){
+    var ul=el('ul','findings');
+    fs.forEach(function(f){
+      var sev=['high','medium','low'].indexOf(f.severity)>=0?f.severity:'low';
+      var li=el('li');li.appendChild(el('span','sev sev-'+sev,sev));
+      li.appendChild(el('div','why',(KIND[f.kind]?KIND[f.kind]+': ':'')+String(f.reason||'')));
+      if(f.class)li.appendChild(el('div','where',String(f.class)+(f.method?' → '+f.method:'')));
+      ul.appendChild(li);
+    });
+    r.appendChild(ul);
+  }
+  var ft=el('div','result-foot');
+  ft.appendChild(el('span','',(d.classes?d.classes+' classes read · ':'')+(d.deleted?'your file has been deleted':'')));
+  var b=el('button','btn btn-ghost btn-sm','Save report (.json)');b.type='button';
+  b.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='aegisscan-report.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+  ft.appendChild(b);r.appendChild(ft);
+  r.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+var ERR={402:'You are out of checks. Pick a pack below to continue.',413:'That file is too big for this server.',415:'That does not look like a JAR/ZIP file.',429:'Too many checks right now. Please wait a minute and try again.',503:'The scanner is busy. Please try again in a moment.'};
+$('scanBtn').onclick=async function(){
+  if(!state.file||state.busy)return;
+  state.busy=true;$('scanBtn').disabled=true;$('clearBtn').disabled=true;$('result').hidden=true;setStatus('Starting…');
+  try{
+    var r=await doScan(state.file);
+    var d=r.json||{};
+    if(r.status===200&&d.verdict){
+      $('meter').hidden=true;setStatus('Done.');renderResult(d);
+      if(d.left)showQuota({free_left:d.left.free,credits:d.left.credits,unlimited:d.left.unlimited,free_total:state.quota&&state.quota.free_total});else refreshQuota();
+      if(demo)showQuota({free_left:1,free_total:3,credits:0});
+    }else{
+      $('meter').hidden=true;
+      setStatus(ERR[r.status]||(d.error?String(d.error).slice(0,200):'Something went wrong (code '+r.status+').'),true);
+      if(r.status===402)$('pricing').scrollIntoView({behavior:'smooth'});
+    }
+  }catch(e){
+    $('meter').hidden=true;setStatus('Could not reach the scanner. It may be offline for a moment: try again shortly. Nothing was used up.',true);setPill(false);
+  }
+  state.busy=false;$('scanBtn').disabled=false;$('clearBtn').disabled=false;
+};
+
+/* ---------- licence key ---------- */
+function useKey(k){
+  k=(k||'').trim();
+  if(k&&!/^[A-Za-z0-9._-]{8,80}$/.test(k)){$('licMsg').textContent='That does not look like a licence key.';return}
+  state.lic=k;try{if(k)localStorage.setItem('aegis-licence',k);else localStorage.removeItem('aegis-licence')}catch(e){}
+  $('licIn').value=k;$('licMsg').textContent=k?'Key saved in this browser.':'';
+  refreshQuota();
+}
+$('licBtn').onclick=function(){useKey($('licIn').value)};
+$('licIn').addEventListener('keydown',function(e){if(e.key==='Enter')useKey(this.value)});
+$('licIn').value=state.lic;
+
+/* ---------- pricing + buying ---------- */
+var plansEl=$('plans');
+PLANS.forEach(function(p){
+  var c=el('article','plan'+(p.best?' best':''));
+  if(p.best)c.appendChild(el('span','flag','BEST VALUE'));
+  c.appendChild(el('h3','',p.name));
+  var pr=el('div','price','$'+p.price);pr.appendChild(el('small','',' '+p.unit));c.appendChild(pr);
+  var ul=el('ul');p.feats.forEach(function(f){ul.appendChild(el('li','',f))});c.appendChild(ul);
+  var b=el('button','btn '+(p.best?'btn-primary':'btn-ghost'),'Buy '+p.name.toLowerCase());b.type='button';b.onclick=function(){startBuy(p)};
+  c.appendChild(b);plansEl.appendChild(c);
+});
+var sdkP=null;
+function loadPayPal(){
+  if(window.paypal)return Promise.resolve();
+  if(!sdkP)sdkP=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(CFG.PAYPAL_CLIENT_ID)+'&currency=USD&intent=capture';s.onload=ok;s.onerror=function(){sdkP=null;no(new Error('PayPal did not load'))};document.head.appendChild(s)});
+  return sdkP;
+}
+function buyMsg(t,err){var s=$('buyStatus');s.textContent=t||'';s.className='status-line'+(err?' err':'')}
+async function startBuy(p){
+  var box=$('buybox');box.hidden=false;$('keyArea').hidden=true;$('paypal-btns').textContent='';buyMsg('');
+  $('buyTitle').textContent=p.name+' · $'+p.price;
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  if(demo){buyMsg('Demo mode: payment is switched off.');setTimeout(function(){showKey('AEGIS-DEMO-0000-0000')},1200);return}
+  if(!CFG.PAYPAL_CLIENT_ID){
+    var a=el('a','btn btn-primary','Ask to buy by email');a.href='mailto:'+CFG.CONTACT+'?subject='+encodeURIComponent('AegisScan: '+p.name);$('paypal-btns').appendChild(a);
+    buyMsg('Online checkout is not switched on yet. Email us and we will send a PayPal invoice.');return;
+  }
+  buyMsg('Loading PayPal…');
+  try{await loadPayPal()}catch(e){buyMsg('PayPal could not load. Check your connection and try again.',true);return}
+  buyMsg('');
+  var claim=null,orderId=null;
+  paypal.Buttons({
+    createOrder:async function(){
+      var r=await Tunnels.fetch('pay','/api/create-order',{product:'AegisScan',tier:p.id,guest:true,currency:'USD'});
+      var d=await r.json();if(!r.ok||!d.id)throw new Error(d.error||'order failed');
+      claim=d.claim||null;orderId=d.id;return d.id;
+    },
+    onApprove:async function(data){
+      buyMsg('Payment approved. Preparing your key…');
+      try{await Tunnels.fetch('pay','/api/capture-order',{orderID:data.orderID,credential:claim})}catch(e){}
+      pollKey(data.orderID,claim,0);
+    },
+    onError:function(){buyMsg('Payment did not go through. You have not been charged.',true)},
+    onCancel:function(){buyMsg('Payment cancelled.')}
+  }).render('#paypal-btns');
+}
+async function pollKey(id,claim,n){
+  try{
+    var d=await Tunnels.json('pay','/api/order-status',{credential:claim,orderID:id});
+    if(d&&d.status==='paid'&&d.licence){showKey(d.licence);return}
+    if(d&&d.status==='failed'){buyMsg('The payment failed. You have not been charged.',true);return}
+  }catch(e){}
+  if(n>60){buyMsg('Taking longer than usual. Your key will show on your dashboard, or email '+CFG.CONTACT+' with order '+id+'.',true);return}
+  setTimeout(function(){pollKey(id,claim,n+1)},3000);
+}
+function showKey(k){
+  buyMsg('');$('keyArea').hidden=false;$('keyText').textContent=k;
+  $('keyUse').onclick=function(){useKey(k);document.getElementById('scan').scrollIntoView({behavior:'smooth'})};
+  $('keyCopy').onclick=function(){try{navigator.clipboard.writeText(k);this.textContent='Copied'}catch(e){}};
+  $('keySave').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['AegisScan licence key\n'+k+'\n'],{type:'text/plain'}));a.download='aegisscan-licence.txt';a.click()};
+  useKey(k);
+}
+
+if(demo){$('demoBar').hidden=false}
+refreshQuota();
+})();
+</script>
 <script src="auth.js" defer></script>
 </body></html>

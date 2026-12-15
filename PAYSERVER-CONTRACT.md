@@ -36,3 +36,31 @@ Previously the strict mode filter was the most common reason the dashboard showe
 ## Current catalogue product
 
 The active product identifier is `AegisScan`; licence file mappings use IDs such as `AegisScan-Starter` or `AegisScan-Network`. The previous product URL remains only as a redirect to `aegis-scan.html` so old bookmarks do not break.
+
+
+---
+
+# AegisScan (JAR checker): routes the page `aegis-scan.html` expects
+
+All go through `tunnels.js` (role `pay`). The scan route is **not built into payserver yet**: it needs a small
+scan gateway that checks the quota, saves the upload to a temp file, runs `jarguard scan <file> --json --delete`
+(never executes the JAR), and replies. Prices are set by the order tiers `Single`, `Pack10`, `Pack40`, `Monthly`
+(product `AegisScan`); each paid order creates a licence key worth N checks (Monthly = unlimited, fair use 200 per month).
+
+| Route | Body | Reply |
+|---|---|---|
+| `POST /api/scan-quota` | JSON `{licence?}` | `{free_left, free_total, credits, unlimited?, until?, max_mb}` |
+| `POST /api/scan` | **raw bytes** (`application/octet-stream`), optional header `X-Licence: <key>` | `{verdict:"clean"\|"suspicious"\|"malicious"\|"incomplete", score, summary, classes, deleted:true, findings:[{severity:"high"\|"medium"\|"low", kind, class, method, reason}], left:{free, credits, unlimited?}}` |
+
+Status codes the page understands: `402` out of checks, `413` too big, `415` not a ZIP/JAR, `429` rate limited, `503` busy.
+Rules for the server:
+- Free checks are counted per client IP (use `CF-Connecting-IP` behind the tunnel). Take one check **only when the verdict is not `incomplete`**.
+- CORS must allow the `X-Licence` request header (and answer the preflight `OPTIONS`).
+- Limit the upload to `max_mb` (50 MB; quick tunnels cap request bodies at 100 MB), refuse anything not starting with `PK`, and delete the temp file in every case.
+- Map jarguard exit codes: 0 clean, 1 suspicious, 2 malicious, 3 incomplete, 4 error (reply 500, no check used).
+- Text in `reason` and `class` comes from the uploaded file: the page shows it as plain text, keep it that way.
+
+Purchases reuse `create-order` / `capture-order` / `order-status` above. The page sends `{product:"AegisScan", tier, guest:true, currency:"USD"}`
+and polls `order-status` with the claim ticket in `credential` (adjust if your guest flow expects a different field).
+
+Open the page with `?demo` to see it with made-up results and no server.

@@ -88,8 +88,46 @@
     throw lastErr;
   }
 
+  /* Upload a file as the raw request body (no JSON/base64 bloat), with progress and the same failover as call().
+     Tunnels.upload('pay', '/api/scan', file, { 'X-Licence': key }, pct => ...)  ->  { status, json }
+     A link that is down is skipped; once a link answers, its answer (even an error) is returned. */
+  function uploadOne(url, blob, headers, onProgress) {
+    return new Promise(function (ok, no) {
+      var x = new XMLHttpRequest();
+      x.open('POST', url, true);
+      x.timeout = 240000;
+      x.setRequestHeader('Content-Type', 'application/octet-stream');
+      Object.keys(headers || {}).forEach(function (k) { x.setRequestHeader(k, headers[k]); });
+      if (x.upload && onProgress) x.upload.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+      x.onload = function () {
+        var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+        ok({ status: x.status, json: j });
+      };
+      x.onerror = function () { no(new Error('network/CORS error')); };
+      x.ontimeout = function () { no(new Error('timed out')); };
+      x.send(blob);
+    });
+  }
+  async function upload(role, path, blob, headers, onProgress) {
+    var lastErr = new Error('no ' + role + ' tunnel available');
+    for (var round = 0; round < 2; round++) {
+      var d = (round === 0 && data) ? data : await load();
+      var list = shuffle((d && d[role]) || []);
+      for (var i = 0; i < list.length; i++) {
+        try {
+          if (onProgress) onProgress(0);
+          var r = await uploadOne(list[i] + path, blob, headers, onProgress);
+          if (!tunnelDown(r.status)) return r;
+          lastErr = new Error('tunnel down (' + r.status + ')');
+        } catch (e) { lastErr = e; }
+      }
+    }
+    throw lastErr;
+  }
+
   window.Tunnels = {
     fetch: call,
+    upload: upload,
     json: async function (role, path, body) { var r = await call(role, path, body); return r.json(); },
     url: async function (role) { var d = data || await load(); var l = (d && d[role]) || []; return l.length ? l[Math.floor(Math.random() * l.length)] : null; },
     onChange: function (f) { listeners.push(f); if (data) { try { f(data); } catch (e) {} } },
