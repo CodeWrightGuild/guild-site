@@ -64,3 +64,21 @@ Purchases reuse `create-order` / `capture-order` / `order-status` above. The pag
 and polls `order-status` with the claim ticket in `credential` (adjust if your guest flow expects a different field).
 
 Open the page with `?demo` to see it with made-up results and no server.
+
+
+## Scan feedback (stars + "was it right?") and the no-storage rule
+
+| Route | Body | Reply |
+|---|---|---|
+| `POST /api/scan-feedback` | JSON `{stars?: 1-5, accurate?: "yes"\|"no"\|"unsure", verdict: "clean"\|"suspicious"\|"malicious"\|"incomplete"}` | `200` when saved (any 2xx is fine). A `404` makes the page say "Feedback is not switched on yet." |
+
+- The page never sends a file, a file name or a licence key with feedback. Store the three fields and a timestamp only (a few bytes per row).
+- Ignore anything outside those values and cap the body at 1 KB. Rate limit per IP.
+
+**Nothing is kept.** The page promises that the upload is deleted as soon as the check ends and that no report is stored:
+- Delete the temp file in every code path (success, error, timeout, client disconnect).
+- Do not store the JSON reply. The only copy is the one in the visitor's browser (the "Save report" button).
+- The only log is: time, client IP (for the free-check limit), verdict, licence id if any.
+- Tip when disk space is tiny: write uploads to a RAM disk / tmpfs (or a small dedicated folder you wipe on start-up) so a crash can never leave samples lying around.
+
+`score` in the `/api/scan` reply is no longer displayed. The "threat level" pips come from `verdict` plus whether any finding is `high`.

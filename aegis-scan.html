@@ -5,7 +5,7 @@
 <script src="transitions.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Upload a Java JAR and get a verdict on viruses and trojans. AegisScan reads the code without running it, then deletes your file.">
-<meta name="theme-color" content="#07131d">
+<meta name="theme-color" content="#0b0c0f">
 <title>AegisScan — check a JAR for trojans | Codewright Guild</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b202b'/%3E%3Cpath d='M13 32h38M32 13v38' stroke='%2349e7d0' stroke-width='3' opacity='.35'/%3E%3Cpath d='M21 19h-7v26h7M43 19h7v26h-7' fill='none' stroke='%2349e7d0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -52,26 +52,43 @@
 @media(max-width:560px){.brand{white-space:nowrap}.nav-links a:nth-child(3){display:none}.plans,.cats{grid-template-columns:1fr}.card{padding:18px}.hero{padding:44px 0 36px}.verdict{padding:16px}.findings li,.result-foot{padding-left:16px;padding-right:16px}}
 
 </style>
+<link rel="stylesheet" href="aegis-scan.css">
 </head>
 <body>
 <div class="demo-bar" id="demoBar" hidden>Demo mode: results below are made up so you can see the layout. Nothing is uploaded.</div>
-<nav class="nav"><div class="wrap nav-in"><a class="brand" href="index.html"><span class="brand-dot"></span>Codewright Guild</a><div class="nav-links"><a href="#scan">Scan a JAR</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="dashboard.html">Dashboard</a></div><div class="nav-auth-slot"></div></div></nav>
+<nav class="nav"><div class="wrap nav-in"><a class="brand" href="index.html"><span class="brand-dot"></span>Codewright Guild</a><div class="nav-links"><a href="#scan">Scan a JAR</a><a href="#threats">Threats</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="dashboard.html">Dashboard</a></div><div class="nav-auth-slot"></div></div></nav>
 <main>
 <section class="hero"><div class="wrap hero-grid"><div>
   <div class="eyebrow">Java archive security · Windows + Linux</div>
   <h1>Look inside the JAR.<br><span class="grad">Before you run it.</span></h1>
-  <p class="lead">Upload a Java archive and AegisScan reads it as a ZIP, then checks the code for token stealers, RATs, downloaders and other trojans, even when the code is obfuscated. Your file is never run, and it is deleted as soon as the check ends.</p>
+  <p class="lead">Upload a Java archive and AegisScan reads it as a ZIP, then checks the code for token stealers, RATs, downloaders and other trojans, even when the code is obfuscated. Your file is never run, never stored, and deleted the moment the check ends.</p>
   <div class="actions"><a class="btn btn-primary" href="#scan">Scan a JAR <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#how-it-works">How it works</a></div>
   <p style="margin-top:20px"><span class="status-pill" id="statusPill">Early access · checking server…</span></p>
-</div><div class="hero-visual" aria-hidden="true"><div class="scan-halo"></div><div class="scan-emblem"><span class="scan-ring"></span><span class="code">{ }</span><span class="scan-ray"></span></div><span class="float-tag tag-jar">archive.jar</span><span class="float-tag tag-class">/classes/*.class</span><span class="float-tag tag-safe">NEVER EXECUTED</span></div></div></section>
+</div><div class="hero-visual"><nav class="garage" id="garage" aria-label="Quick menu">
+  <div class="garage-head"><span>AEGISSCAN</span><span class="rec">SYSTEM READY</span></div>
+  <a class="gm on" href="#scan" data-desc="Drop a JAR and get a verdict, the threat level and the exact reasons. The file is never run."><i>01</i><b>Scan a JAR</b></a>
+  <a class="gm" href="#threats" data-desc="The eight kinds of trojan it hunts, ranked by how much damage they can do."><i>02</i><b>Threat board</b></a>
+  <a class="gm" href="#pricing" data-desc="A few free checks to start. Then a single check, a pack, or a monthly pass."><i>03</i><b>Get checks</b></a>
+  <a class="gm" href="#faq" data-desc="What happens to your file, what the verdicts mean, and how checks are counted."><i>04</i><b>Questions</b></a>
+  <div class="garage-desc" id="gdesc" aria-live="polite"></div>
+  <div class="garage-foot"><span><kbd>&uarr;&darr;</kbd> MOVE</span><span><kbd>ENTER</kbd> SELECT</span><button class="snd-btn" type="button" aria-pressed="false">SOUND OFF</button></div>
+</nav></div></div></section>
 
 <section class="section scanner" id="scan"><div class="wrap">
  <div class="section-head"><div class="kicker">Scan a file</div><h2>Drop a JAR, get a verdict.</h2><p>Every new visitor gets a few free checks. After that, a paid check is used up only when a scan finishes.</p></div>
  <div class="scan-grid">
   <div class="card">
-   <label class="drop" id="drop" tabindex="0"><input type="file" id="file" accept=".jar,.zip,application/java-archive,application/zip"><div><div class="ico">{ }</div><b id="dropTitle">Drop a .jar file here, or click to choose</b><small>Up to <span id="maxMb">50</span> MB · stays private · deleted after the check</small></div></label>
+   <label class="drop" id="drop" tabindex="0"><input type="file" id="file" accept=".jar,.zip,application/java-archive,application/zip"><div><div class="ico">{ }</div><b id="dropTitle">Drop a .jar file here, or click to choose</b><small>Up to <span id="maxMb">50</span> MB · never stored · deleted after the check</small></div></label>
    <div class="filebox" id="filebox" hidden><div><div class="fname" id="fname"></div><div class="fsize" id="fsize"></div></div><div><button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Remove</button> <button class="btn btn-primary" id="scanBtn" type="button">Scan this file</button></div></div>
-   <div class="meter" id="meter" hidden><i></i></div>
+   <div class="console" id="console" hidden aria-live="off">
+    <div class="con-top"><span id="conName"></span><span id="conState">UPLOADING</span></div>
+    <div class="con-grid">
+     <ol class="stages" id="stages"><li data-s="up" class="act"><i>01</i>Upload<em></em></li><li data-s="an"><i>02</i>Unpack &middot; read &middot; judge<em></em></li><li data-s="ve"><i>03</i>Verdict<em></em></li></ol>
+     <div class="radar-wrap"><div class="radar" id="radar" role="img" aria-label="Scanner radar"></div></div>
+    </div>
+    <div class="con-bar" id="conBar"><i></i></div>
+    <div class="con-read"><span>Classes read<b id="cCount">0</b></span><span id="conNote">Nothing is run</span><button class="snd-btn" type="button" aria-pressed="false">SOUND OFF</button></div>
+   </div>
    <div class="status-line" id="status" role="status" aria-live="polite"></div>
    <div class="result" id="result" hidden></div>
   </div>
@@ -88,8 +105,7 @@
 
 <section class="section" id="how-it-works"><div class="wrap"><div class="section-head"><div class="kicker">How it works</div><h2>Static analysis only. Nothing runs.</h2><p>Your file is opened as a ZIP and its bytecode is read like text. We never start the program, so a virus inside can't do anything.</p></div><div class="steps"><article class="step"><span class="step-num">01 / UPLOAD</span><h3>Send the JAR</h3><p>It travels over an encrypted link to a private scanning machine.</p></article><article class="step"><span class="step-num">02 / UNPACK</span><h3>Read it as a ZIP</h3><p>Classes, resources, nested JARs and metadata are listed and read, with limits that stop zip bombs.</p></article><article class="step"><span class="step-num">03 / ANALYSE</span><h3>AI reads the code</h3><p>A neural network and a code language model flag code that behaves like known trojans or looks unlike normal code.</p></article><article class="step"><span class="step-num">04 / VERDICT</span><h3>Report, then delete</h3><p>You get the verdict and the reasons. The file is deleted straight after.</p></article></div></div></section>
 
-<section class="section"><div class="wrap"><div class="section-head"><div class="kicker">What it looks for</div><h2>Behaviour, not just names.</h2><p>Renamed classes and scrambled strings don't hide what code does with the network, files and your account data.</p></div>
-<div class="cats"><div class="cat"><b>Token stealers</b><span>Reads game or app session tokens and sends them out.</span></div><div class="cat"><b>Credential stealers</b><span>Browser passwords, cookies, Discord tokens, wallets.</span></div><div class="cat"><b>RATs</b><span>Remote control: shells, screenshots, key logging.</span></div><div class="cat"><b>Downloaders</b><span>Fetches and runs a second stage from a server or webhook.</span></div><div class="cat"><b>Persistence</b><span>Installs itself to start again, or infects other JARs.</span></div><div class="cat"><b>Ransomware</b><span>Encrypts or wipes files.</span></div><div class="cat"><b>Crypto miners</b><span>Uses your CPU to mine in the background.</span></div><div class="cat"><b>Spyware</b><span>Collects system and personal data quietly.</span></div></div></div></section>
+<section class="section" id="threats"><div class="wrap"><div class="section-head"><div class="kicker">Threat board</div><h2>What it hunts.</h2><p>Behaviour, not just names. Renamed classes and scrambled strings don't hide what code does with the network, files and your account data. Ranked by how much damage each kind can do.</p></div><div class="board"><div class="board-row"><span class="rk">01</span><div><b>Remote access trojans</b><span class="d">Remote control: shells, screenshots, key logging.</span></div><div class="heat">Damage<div class="pips lv5"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i></div></div></div><div class="board-row"><span class="rk">02</span><div><b>Ransomware</b><span class="d">Encrypts or wipes files.</span></div><div class="heat">Damage<div class="pips lv5"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i></div></div></div><div class="board-row"><span class="rk">03</span><div><b>Token stealers</b><span class="d">Reads game or app session tokens and sends them out.</span></div><div class="heat">Damage<div class="pips lv4"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i></div></div></div><div class="board-row"><span class="rk">04</span><div><b>Credential stealers</b><span class="d">Browser passwords, cookies, Discord tokens, wallets.</span></div><div class="heat">Damage<div class="pips lv4"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i></div></div></div><div class="board-row"><span class="rk">05</span><div><b>Downloaders</b><span class="d">Fetches and runs a second stage from a server or webhook.</span></div><div class="heat">Damage<div class="pips lv4"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i></div></div></div><div class="board-row"><span class="rk">06</span><div><b>Persistence</b><span class="d">Installs itself to start again, or infects other JARs.</span></div><div class="heat">Damage<div class="pips lv3"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i><i></i></div></div></div><div class="board-row"><span class="rk">07</span><div><b>Spyware</b><span class="d">Collects system and personal data quietly.</span></div><div class="heat">Damage<div class="pips lv3"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i><i></i></div></div></div><div class="board-row"><span class="rk">08</span><div><b>Crypto miners</b><span class="d">Uses your CPU to mine in the background.</span></div><div class="heat">Damage<div class="pips lv2"><i class="lit"></i><i class="lit"></i><i></i><i></i><i></i></div></div></div></div></div></section>
 
 <section class="section" id="pricing"><div class="wrap"><div class="section-head"><div class="kicker">Pricing</div><h2>Pay only for what you check.</h2><p>One-time packs, no subscription needed. Your licence key arrives right after payment and is also shown on your dashboard.</p></div>
 <div class="plans" id="plans"></div>
@@ -99,15 +115,25 @@
 <section class="section"><div class="wrap pipeline"><div class="pipeline-visual"><div class="terminal-top"><i></i><i></i><i></i></div><div class="pipeline-line">01&nbsp; archive.jar <b>RECEIVED</b></div><div class="pipeline-line">02&nbsp; ZIP container <b>UNPACKED</b></div><div class="pipeline-line">03&nbsp; Java classes <b>READ, NOT RUN</b></div><div class="pipeline-line">04&nbsp; verdict + reasons <b>SENT</b></div><div class="pipeline-line">05&nbsp; your file <b>DELETED</b></div><div class="progress"></div></div><div class="notice"><h3>A clean result is not a guarantee.</h3><p>AegisScan is an AI-assisted scanner and it is still young. It can miss new or heavily disguised malware, and it can flag harmless code as suspicious. Treat the verdict as a strong hint: only run files you trust, keep your usual antivirus on, and ask the author when something is flagged.</p></div></div></section>
 
 <section class="section faq" id="faq"><div class="wrap"><div class="section-head"><div class="kicker">Questions</div><h2>Good to know.</h2></div>
-<details><summary>Is my file kept?</summary><p>No. It is read, checked and deleted as soon as the check finishes, even if it fails. We keep only a short log: the time, your network address (for the free-check limit) and the verdict.</p></details>
+<div class="grp">Your file</div>
+<details><summary>Is my file kept?</summary><p>No. While it is being checked it sits briefly on the scanning machine, then it is deleted when the check ends, even if the check fails. We don't keep a copy, and we don't keep your report either: the results on this page, and the Save button, are the only copies, and they stay on your device. We keep a small log: the time, your network address (for the free-check limit) and the verdict.</p></details>
 <details><summary>Do you run my JAR?</summary><p>Never. The code is read as data, not started. Nothing from your file executes on our machine.</p></details>
-<details><summary>What does "Suspicious" mean?</summary><p>The code does things that trojans often do, or looks unlike normal code, but there isn't enough evidence to call it malicious. Read the reasons and the places in the code it points to.</p></details>
-<details><summary>What does "Incomplete" mean?</summary><p>Something stopped us reading all of it: a damaged archive, a password-protected ZIP, or a file nested too deep. An incomplete check does not use up a paid check.</p></details>
+<details><summary>How big can the file be?</summary><p>Up to 50 MB. Bigger files are refused before they are sent.</p></details>
+<div class="grp">Results</div>
+<details><summary>What do the four verdicts mean?</summary><p><b>Clean:</b> nothing looked like a trojan. <b>Suspicious:</b> the code does things trojans often do, or looks unlike normal code, but there isn't enough evidence to call it malicious: read the reasons and the places in the code they point to. <b>Malicious:</b> it matches known trojan behaviour, so don't run it. <b>Incomplete:</b> something stopped us reading all of it, such as a damaged archive, a password-protected ZIP or a file nested too deep. An incomplete check does not use up a paid check.</p></details>
+<details><summary>What is the threat level?</summary><p>A quick read of how worried to be: Low for clean, Elevated or High for suspicious, Critical for malicious, and Unknown when the check was incomplete. It comes from the verdict and the strongest finding. It is a summary, not a guarantee.</p></details>
 <details><summary>Will it find obfuscated malware?</summary><p>It is built to. It judges what the code does, not what things are called, and it is trained on obfuscated code. But heavy disguise can still get past it, so a clean result is never proof.</p></details>
-<details><summary>Why is there a free-check limit?</summary><p>Without one, people would use the free checks over and over. It is counted per network address.</p></details>
+<details><summary>It flagged my own mod. What now?</summary><p>Read the reasons first. If they point at specific code, check that code. If the result rests on the AI score alone, with no specific reasons, it can be a false alarm. Tell us with the "Right / Wrong" buttons under the result: that is how the scanner gets better.</p></details>
+<details><summary>Can the scanner be wrong?</summary><p>Yes. It can miss new or heavily disguised malware, and it can flag harmless code. Treat the verdict as a strong hint, keep your usual antivirus on, and only run files you trust.</p></details>
+<div class="grp">Checks and payment</div>
+<details><summary>How do the free checks work?</summary><p>Every visitor gets a few free checks, counted per network address so they can't be used over and over. "Your checks" shows how many are left. A check is only used when the scan finishes with a real verdict.</p></details>
+<details><summary>What does the monthly pass include?</summary><p>Unlimited checks with fair use of up to 200 files a month and 50 MB per file, plus a priority queue.</p></details>
+<details><summary>Do I need an account to pay?</summary><p>No. Pay as a guest with PayPal or a card and your licence key appears straight away. It is also shown on your dashboard. If it doesn't arrive, email us with your order number.</p></details>
+<details><summary>What do the stars and Right / Wrong buttons do?</summary><p>They send us a star rating and whether the verdict was right. Nothing else: no file, no file name. It helps us tune the scanner.</p></details>
 </div></section>
 </main>
 <footer class="footer"><div class="wrap footer-in"><span>© Codewright Guild · AegisScan</span><span><a href="privacy.html">Privacy</a> · <a href="index.html#contact">Contact</a> · <a href="dashboard.html">Dashboard</a></span></div></footer>
+<script src="aegis-fx.js"></script>
 <script src="tunnels.js"></script>
 <script>
 (function(){'use strict';
@@ -152,7 +178,49 @@ async function doScan(file){
   var h={};if(state.lic)h['X-Licence']=state.lic;
   return Tunnels.upload('pay','/api/scan',file,h,progress);
 }
-function progress(p){var m=$('meter');m.hidden=false;m.classList.remove('busy');m.firstElementChild.style.width=(p*100)+'%';if(p>=1){m.classList.add('busy');setStatus('Uploaded. Analysing the code…')}else setStatus('Uploading… '+Math.round(p*100)+'%')}
+var STAGES=['up','an','ve'],STATE_TXT={up:'UPLOADING',an:'ANALYSING',ve:'VERDICT'};
+var calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function fx(n){try{AegisFX.play(n)}catch(e){}}
+function setStage(cur){
+  var lis=$('stages').children,ci=STAGES.indexOf(cur);
+  for(var i=0;i<lis.length;i++)lis[i].className=i<ci?'done':i===ci?'act':'';
+  $('conState').textContent=STATE_TXT[cur]||'';
+}
+function conShow(name){
+  var c=$('console');c.hidden=false;c.classList.add('run');
+  $('conName').textContent=name;$('cCount').textContent='0';$('radar').textContent='';$('conNote').textContent='Nothing is run';
+  var b=$('conBar');b.classList.remove('busy');b.firstElementChild.style.width='0';state.analysing=false;setStage('up');
+}
+function conHide(){var c=$('console');c.hidden=true;c.classList.remove('run')}
+function progress(p){
+  var b=$('conBar');
+  if(p<1){b.classList.remove('busy');b.firstElementChild.style.width=(p*100)+'%';setStatus('Uploading… '+Math.round(p*100)+'%');return}
+  b.firstElementChild.style.width='100%';
+  if(!state.analysing){state.analysing=true;b.classList.add('busy');setStage('an');fx('whir');setStatus('Uploaded. Analysing the code…')}
+}
+function countUp(el,to,done){
+  if(calm||to<=0){el.textContent=to;return done()}
+  var steps=Math.min(24,to),i=0,iv=setInterval(function(){
+    i++;el.textContent=Math.round(to*i/steps);if(i%3===0)fx('tick');
+    if(i>=steps){clearInterval(iv);el.textContent=to;done()}
+  },30);
+}
+async function reveal(d){
+  var b=$('conBar');b.classList.remove('busy');b.firstElementChild.style.width='100%';
+  setStage('ve');$('conNote').textContent='Reading the verdict';
+  await new Promise(function(ok){countUp($('cCount'),+d.classes||0,ok)});
+  $('console').classList.remove('run');
+  $('stages').children[2].className='done';$('conState').textContent='COMPLETE';$('conNote').textContent='File deleted';
+  setStatus('Done.');
+  renderResult(d);
+}
+function blips(n){
+  var r=$('radar');r.textContent='';
+  for(var i=0;i<Math.min(n,12);i++){
+    var a=(i*137.5)*Math.PI/180,rad=.22+((i*37)%55)/100,x=50+Math.cos(a)*rad*50,y=50+Math.sin(a)*rad*50;
+    var e=el('i','blip');e.style.left=x+'%';e.style.top=y+'%';e.style.animationDelay=(.4+i*.18)+'s';r.appendChild(e);
+  }
+}
 
 /* ---------- quota panel ---------- */
 function showQuota(q){
@@ -172,7 +240,7 @@ function setPill(on){var p=$('statusPill');p.textContent=on?(demo?'Demo mode':'E
 
 /* ---------- file choice ---------- */
 function pick(f){
-  $('result').hidden=true;setStatus('');$('meter').hidden=true;
+  $('result').hidden=true;setStatus('');conHide();
   if(!f){state.file=null;$('filebox').hidden=true;return}
   var ok=/\.(jar|zip)$/i.test(f.name);
   if(!ok){setStatus('Please choose a .jar file.',true);return}
@@ -200,49 +268,100 @@ var VERD={clean:['CLEAN','No threats found','Nothing in this file looked like a 
  suspicious:['SUSPICIOUS','Looks suspicious','Some code behaves like a trojan or is very unusual. Read the reasons below before you run this file.'],
  malicious:['MALICIOUS','Likely malicious','This file contains code that matches known trojan behaviour. Do not run it.'],
  incomplete:['INCOMPLETE','Could not check everything','Part of the file could not be read, so the result may be missing something. This did not use up a paid check.']};
+function threatOf(d){
+  var hi=(Array.isArray(d.findings)?d.findings:[]).some(function(f){return f.severity==='high'});
+  if(d.verdict==='clean')return {n:1,t:'Low'};
+  if(d.verdict==='suspicious')return hi?{n:4,t:'High'}:{n:3,t:'Elevated'};
+  if(d.verdict==='malicious')return {n:5,t:'Critical'};
+  return {n:0,t:'Unknown'};
+}
+var SOUND_FOR={clean:'ok',suspicious:'warn',malicious:'alarm',incomplete:'clunk'};
 function renderResult(d){
   var r=$('result');r.textContent='';r.hidden=false;
-  var v=VERD[d.verdict]||VERD.incomplete;
-  r.className='result v-'+(VERD[d.verdict]?d.verdict:'incomplete');
+  var vk=VERD[d.verdict]?d.verdict:'incomplete',v=VERD[vk];
+  r.className='result v-'+vk;
   var top=el('div','verdict');top.appendChild(el('span','v-badge',v[0]));
-  var t=el('div');t.appendChild(el('h3','',v[1]));t.appendChild(el('p','',d.summary||v[2]));top.appendChild(t);r.appendChild(top);
+  var t=el('div');t.appendChild(el('h3','',v[1]));t.appendChild(el('p','',d.summary||v[2]));top.appendChild(t);
+  var th=threatOf(d),box=el('div','threat');box.appendChild(el('small','','Threat level'));
+  var pips=el('div','pips lv'+th.n+(th.n?'':' unk'));for(var i=0;i<5;i++)pips.appendChild(el('i'));
+  box.appendChild(pips);box.appendChild(el('b','',th.t));top.appendChild(box);r.appendChild(top);
+  var P=pips.children;
+  for(var k=0;k<th.n;k++)(function(k){setTimeout(function(){P[k].classList.add('lit');fx('tick')},calm?0:150+k*110)})(k);
+  setTimeout(function(){fx(SOUND_FOR[vk])},calm?0:150+th.n*110+80);
   var fs=Array.isArray(d.findings)?d.findings.slice(0,50):[];
+  blips(fs.length);
   if(fs.length){
     var ul=el('ul','findings');
-    fs.forEach(function(f){
+    fs.forEach(function(f,i){
       var sev=['high','medium','low'].indexOf(f.severity)>=0?f.severity:'low';
       var li=el('li');li.appendChild(el('span','sev sev-'+sev,sev));
       li.appendChild(el('div','why',(KIND[f.kind]?KIND[f.kind]+': ':'')+String(f.reason||'')));
       if(f.class)li.appendChild(el('div','where',String(f.class)+(f.method?' → '+f.method:'')));
+      var dl=calm?0:(.7+i*.16);li.style.animationDelay=dl+'s';
+      if(!calm&&i<8)setTimeout(function(){fx('tick')},dl*1000);
       ul.appendChild(li);
     });
     r.appendChild(ul);
   }
+  r.appendChild(rateBox(vk));
   var ft=el('div','result-foot');
-  ft.appendChild(el('span','',(d.classes?d.classes+' classes read · ':'')+(d.deleted?'your file has been deleted':'')));
+  ft.appendChild(el('span','',(d.classes?d.classes+' classes read · ':'')+(d.deleted?'your file has been deleted · this report is only on your screen':'')));
   var b=el('button','btn btn-ghost btn-sm','Save report (.json)');b.type='button';
   b.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='aegisscan-report.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
   ft.appendChild(b);r.appendChild(ft);
-  r.scrollIntoView({behavior:'smooth',block:'nearest'});
+  r.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
+}
+/* stars + "was it right?": sends only the numbers, never the file or its name */
+function rateBox(verdict){
+  var box=el('div','rate'),pick={stars:0,accurate:''},timer=null;
+  box.appendChild(el('span','q','Rate this scan'));
+  var st=el('div','stars');st.setAttribute('role','group');st.setAttribute('aria-label','Star rating');
+  var btns=[];
+  function paint(n){btns.forEach(function(b,i){b.classList.toggle('on',i<n)})}
+  for(var i=1;i<=5;i++)(function(n){
+    var b=el('button','','★');b.type='button';b.setAttribute('aria-label',n+' star'+(n>1?'s':''));
+    b.onmouseenter=function(){paint(n)};b.onfocus=function(){paint(n)};
+    b.onclick=function(){pick.stars=n;paint(n);fx('tick');queue()};
+    btns.push(b);st.appendChild(b);
+  })(i);
+  st.onmouseleave=function(){paint(pick.stars)};
+  box.appendChild(st);
+  var acc=el('div','acc'),thx=el('span','thx');
+  [['yes','Right'],['no','Wrong'],['unsure','Not sure']].forEach(function(a){
+    var b=el('button','',a[1]);b.type='button';
+    b.onclick=function(){pick.accurate=a[0];[].forEach.call(acc.children,function(x){x.classList.remove('on')});b.classList.add('on');fx('tick');queue()};
+    acc.appendChild(b);
+  });
+  box.appendChild(acc);box.appendChild(thx);
+  function queue(){clearTimeout(timer);timer=setTimeout(send,1200)}
+  async function send(){
+    thx.className='thx';
+    if(demo){thx.textContent='Thanks! (demo: nothing was sent)';return}
+    try{
+      var res=await Tunnels.fetch('pay','/api/scan-feedback',{stars:pick.stars||undefined,accurate:pick.accurate||undefined,verdict:verdict});
+      if(res.ok)thx.textContent='Thanks, that helps.';else{thx.className='thx err';thx.textContent='Feedback is not switched on yet.'}
+    }catch(e){thx.className='thx err';thx.textContent='Could not send feedback right now.'}
+  }
+  return box;
 }
 var ERR={402:'You are out of checks. Pick a pack below to continue.',413:'That file is too big for this server.',415:'That does not look like a JAR/ZIP file.',429:'Too many checks right now. Please wait a minute and try again.',503:'The scanner is busy. Please try again in a moment.'};
 $('scanBtn').onclick=async function(){
   if(!state.file||state.busy)return;
-  state.busy=true;$('scanBtn').disabled=true;$('clearBtn').disabled=true;$('result').hidden=true;setStatus('Starting…');
+  state.busy=true;$('scanBtn').disabled=true;$('clearBtn').disabled=true;$('result').hidden=true;setStatus('Starting…');conShow(state.file.name);fx('clunk');
   try{
     var r=await doScan(state.file);
     var d=r.json||{};
     if(r.status===200&&d.verdict){
-      $('meter').hidden=true;setStatus('Done.');renderResult(d);
+      await reveal(d);
       if(d.left)showQuota({free_left:d.left.free,credits:d.left.credits,unlimited:d.left.unlimited,free_total:state.quota&&state.quota.free_total});else refreshQuota();
       if(demo)showQuota({free_left:1,free_total:3,credits:0});
     }else{
-      $('meter').hidden=true;
+      conHide();
       setStatus(ERR[r.status]||(d.error?String(d.error).slice(0,200):'Something went wrong (code '+r.status+').'),true);
       if(r.status===402)$('pricing').scrollIntoView({behavior:'smooth'});
     }
   }catch(e){
-    $('meter').hidden=true;setStatus('Could not reach the scanner. It may be offline for a moment: try again shortly. Nothing was used up.',true);setPill(false);
+    conHide();setStatus('Could not reach the scanner. It may be offline for a moment: try again shortly. Nothing was used up.',true);setPill(false);
   }
   state.busy=false;$('scanBtn').disabled=false;$('clearBtn').disabled=false;
 };
@@ -323,6 +442,26 @@ function showKey(k){
 }
 
 if(demo){$('demoBar').hidden=false}
+(function garage(){
+  var g=$('garage'),items=[].slice.call(g.querySelectorAll('.gm')),desc=$('gdesc'),cur=-1;
+  function on(i,quiet){
+    if(i===cur)return;cur=i;
+    items.forEach(function(x,j){x.classList.toggle('on',j===i)});
+    desc.textContent=items[i].getAttribute('data-desc')||'';
+    if(!quiet)fx('tick');
+  }
+  items.forEach(function(a,i){
+    a.addEventListener('mouseenter',function(){on(i)});
+    a.addEventListener('focus',function(){on(i)});
+    a.addEventListener('click',function(){fx('clunk')});
+  });
+  g.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    e.preventDefault();
+    var n=(cur+(e.key==='ArrowDown'?1:items.length-1))%items.length;items[n].focus();
+  });
+  on(0,true);
+})();
 refreshQuota();
 })();
 </script>
