@@ -1,139 +1,58 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <script src="transitions.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Upload a Java JAR and get a verdict on viruses and trojans. AegisScan reads the code without running it, then deletes your file.">
-<meta name="theme-color" content="#0b0c0f">
+<meta name="theme-color" content="#0e7a4e">
 <title>AegisScan — check a JAR for trojans | Codewright Guild</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b202b'/%3E%3Cpath d='M13 32h38M32 13v38' stroke='%2349e7d0' stroke-width='3' opacity='.35'/%3E%3Cpath d='M21 19h-7v26h7M43 19h7v26h-7' fill='none' stroke='%2349e7d0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-<style>
-:root{color-scheme:dark;--bg:#07131d;--panel:#0d202b;--panel2:#102b38;--text:#e8f4f5;--muted:#9ab0b9;--line:rgba(148,190,199,.16);--cyan:#49e7d0;--blue:#5d8cff;--lime:#c8ff8b;--grad:linear-gradient(115deg,#49e7d0,#5d8cff 55%,#c8ff8b)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 4%,rgba(55,195,187,.14),transparent 31%),radial-gradient(ellipse at 9% 38%,rgba(74,124,255,.1),transparent 34%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 44px));margin:auto}.nav{position:sticky;top:0;z-index:20;background:rgba(7,19,29,.84);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.nav-in{height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em}.brand-dot{width:12px;height:12px;background:var(--grad);border-radius:4px;box-shadow:0 0 20px rgba(73,231,208,.7)}.nav-links{display:flex;gap:24px;color:var(--muted);font-size:14px}.nav-links a:hover{color:var(--cyan)}.nav-auth-slot{margin-left:14px}.hero{position:relative;overflow:hidden;padding:94px 0 78px}.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:50px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}.eyebrow:before{content:"";width:22px;height:1px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}h1{max-width:750px;margin:18px 0 20px;font-size:clamp(48px,7vw,80px);line-height:.99;letter-spacing:-.065em}.grad{color:transparent;background:var(--grad);background-clip:text;-webkit-background-clip:text}.lead{max-width:620px;color:var(--muted);font-size:18px;line-height:1.7}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;padding:12px 18px;font-weight:750;font-size:14px;border:1px solid var(--line);transition:transform .2s,border-color .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);border-color:rgba(73,231,208,.6)}.btn-primary{background:linear-gradient(115deg,#49e7d0,#5d8cff);color:#05141b;border:0;box-shadow:0 10px 30px rgba(73,231,208,.18)}.btn-ghost{background:rgba(255,255,255,.025);color:var(--text)}.hero-visual{min-height:410px;position:relative;display:grid;place-items:center}.scan-halo{position:absolute;width:min(390px,90%);aspect-ratio:1;border:1px solid rgba(73,231,208,.18);border-radius:50%;box-shadow:0 0 70px rgba(73,231,208,.1),inset 0 0 50px rgba(73,231,208,.05);animation:halo 7s ease-in-out infinite}.scan-halo:before,.scan-halo:after{content:"";position:absolute;inset:12%;border:1px dashed rgba(93,140,255,.35);border-radius:50%;animation:orbit 22s linear infinite}.scan-halo:after{inset:25%;border-style:solid;border-color:rgba(200,255,139,.27);animation-direction:reverse;animation-duration:14s}.scan-emblem{view-transition-name:aegis-scan-mark;position:relative;width:220px;aspect-ratio:1;border-radius:34%;display:grid;place-items:center;background:radial-gradient(circle,rgba(73,231,208,.2),rgba(17,50,66,.9) 68%);border:1px solid rgba(73,231,208,.36);box-shadow:0 0 65px rgba(73,231,208,.17),inset 0 0 38px rgba(73,231,208,.12)}.scan-emblem .scan-ring{position:absolute;inset:17%;border:2px solid rgba(73,231,208,.72);border-left-color:transparent;border-bottom-color:rgba(73,231,208,.18);border-radius:50%;animation:orbit 8s linear infinite}.scan-emblem .code{font:800 62px/1 ui-monospace,Consolas,monospace;color:#b8fff4;letter-spacing:-.13em;padding-right:.13em;text-shadow:0 0 25px rgba(73,231,208,.7)}.scan-ray{position:absolute;left:10%;right:10%;top:50%;height:2px;background:linear-gradient(90deg,transparent,#49e7d0,#fff,#49e7d0,transparent);box-shadow:0 0 20px #49e7d0;animation:ray 2.4s ease-in-out infinite alternate}.float-tag{position:absolute;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:rgba(13,32,43,.88);color:#cce2e5;font:12px ui-monospace,monospace;box-shadow:0 12px 35px rgba(0,0,0,.2)}.tag-jar{top:47px;left:0}.tag-class{right:-2px;bottom:68px}.tag-safe{bottom:18px;left:38px;color:var(--lime)}.section{padding:76px 0;border-top:1px solid var(--line)}.section-head{max-width:720px;margin-bottom:30px}.kicker{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.section h2{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.045em;margin:9px 0 13px}.section-head p{color:var(--muted);margin:0}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.step,.feature,.notice{background:linear-gradient(160deg,rgba(16,43,56,.9),rgba(9,27,38,.82));border:1px solid var(--line);border-radius:18px;padding:22px}.step-num{color:var(--cyan);font:700 12px ui-monospace,monospace}.step h3,.feature h3{margin:13px 0 7px;font-size:17px}.step p,.feature p{color:var(--muted);font-size:14px;margin:0}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(73,231,208,.1);color:var(--cyan);font:700 20px ui-monospace,monospace}.pipeline{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}.pipeline-visual{background:#06121a;border:1px solid rgba(73,231,208,.2);border-radius:18px;padding:24px;overflow:hidden}.terminal-top{display:flex;gap:6px;margin-bottom:24px}.terminal-top i{display:block;width:8px;height:8px;border-radius:50%;background:#42616c}.pipeline-line{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid rgba(148,190,199,.12);font:13px ui-monospace,monospace;color:#b9d2d7}.pipeline-line b{margin-left:auto;color:var(--lime);font-weight:600}.progress{height:3px;background:#142b34;border-radius:10px;overflow:hidden;margin-top:18px}.progress:after{content:"";display:block;width:38%;height:100%;background:var(--grad);animation:progress 3.5s ease-in-out infinite alternate}.notice{border-color:rgba(200,255,139,.2);background:rgba(200,255,139,.045)}.notice h3{margin:0 0 8px;color:var(--lime)}.notice p{color:var(--muted);margin:0}.footer{padding:34px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.footer-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.status-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(200,255,139,.22);border-radius:999px;color:var(--lime);font-size:12px;font-weight:700}.status-pill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
-@keyframes orbit{to{transform:rotate(360deg)}}@keyframes ray{from{transform:translateY(-42px);opacity:.3}to{transform:translateY(42px);opacity:1}}@keyframes halo{50%{transform:scale(1.035);opacity:.75}}@keyframes progress{to{transform:translateX(160%)}}@media(max-width:850px){.hero-grid,.pipeline{grid-template-columns:1fr}.hero{padding-top:65px}.hero-visual{min-height:340px}.steps{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.wrap{width:min(100% - 30px,1120px)}.nav-links{gap:12px;font-size:12px}.nav-in{height:62px}.nav-auth-slot{display:none}h1{font-size:48px}.steps,.features{grid-template-columns:1fr}.hero-visual{min-height:285px}.scan-emblem{width:170px}.tag-jar{top:8px}.tag-class{right:0;bottom:25px}.tag-safe{bottom:0;left:10px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-
-.hero{padding:70px 0 54px}.scanner{margin-top:-6px}.card{background:linear-gradient(160deg,rgba(16,43,56,.92),rgba(9,27,38,.86));border:1px solid var(--line);border-radius:20px;padding:26px}
-.scan-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;align-items:start}
-.drop{position:relative;display:grid;place-items:center;text-align:center;min-height:230px;border:2px dashed rgba(73,231,208,.35);border-radius:16px;padding:26px;background:rgba(6,18,26,.55);cursor:pointer;transition:border-color .2s,background .2s}
-.drop:hover,.drop.over,.drop:focus-visible{border-color:var(--cyan);background:rgba(73,231,208,.06);outline:none}
-.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.drop b{display:block;font-size:18px;margin:8px 0 4px}.drop small{color:var(--muted)}.drop .ico{font:800 34px/1 ui-monospace,monospace;color:var(--cyan)}
-.filebox{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}.fname{font:600 14px ui-monospace,monospace;color:#cce2e5;word-break:break-all}.fsize{color:var(--muted);font-size:13px}
-.btn[disabled]{opacity:.45;pointer-events:none}.btn-sm{padding:8px 13px;font-size:13px}
-.meter{height:6px;background:#142b34;border-radius:9px;overflow:hidden;margin-top:16px}.meter i{display:block;height:100%;width:0;background:var(--grad);transition:width .25s}
-.meter.busy i{width:35%!important;animation:progress 1.6s ease-in-out infinite alternate}
-.status-line{min-height:22px;margin-top:10px;font-size:14px;color:var(--muted)}.status-line.err{color:#ff9b9b}
-.side h3{margin:0 0 4px;font-size:15px}.side p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
-.quota{display:flex;align-items:baseline;gap:8px;margin:2px 0 12px}.quota big{font-size:40px;font-weight:800;letter-spacing:-.04em;color:var(--lime);line-height:1}.quota span{color:var(--muted);font-size:13px}
-.field{display:flex;gap:8px}.field input{flex:1;min-width:0;background:#06121a;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font:13px ui-monospace,monospace}.field input:focus{outline:none;border-color:var(--cyan)}
-.tiny{font-size:12.5px;color:var(--muted);margin-top:10px}.tiny a{color:var(--cyan)}
-.result{margin-top:20px;border-radius:16px;border:1px solid var(--line);overflow:hidden}.result[hidden]{display:none}
-.verdict{display:flex;align-items:center;gap:16px;padding:20px 22px;flex-wrap:wrap}.v-badge{font:800 13px ui-monospace,monospace;letter-spacing:.1em;padding:7px 12px;border-radius:9px}
-.verdict h3{margin:0;font-size:22px;letter-spacing:-.03em}.verdict p{margin:2px 0 0;color:var(--muted);font-size:14px}
-.v-clean{background:rgba(200,255,139,.06)}.v-clean .v-badge{background:rgba(200,255,139,.18);color:var(--lime)}
-.v-suspicious{background:rgba(255,196,87,.07)}.v-suspicious .v-badge{background:rgba(255,196,87,.2);color:#ffc457}
-.v-malicious{background:rgba(255,107,107,.09)}.v-malicious .v-badge{background:rgba(255,107,107,.22);color:#ff8a8a}
-.v-incomplete{background:rgba(148,190,199,.07)}.v-incomplete .v-badge{background:rgba(148,190,199,.18);color:#b9d2d7}
-.findings{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.findings li{padding:13px 22px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
-.findings li:last-child{border-bottom:0}.sev{min-width:62px;text-align:center;font:700 11px ui-monospace,monospace;text-transform:uppercase;padding:3px 7px;border-radius:6px;align-self:start;margin-top:2px}
-.sev-high{background:rgba(255,107,107,.2);color:#ff8a8a}.sev-medium{background:rgba(255,196,87,.2);color:#ffc457}.sev-low{background:rgba(148,190,199,.16);color:#b9d2d7}
-.where{font:12.5px ui-monospace,monospace;color:var(--muted);word-break:break-all;grid-column:2}.why{grid-column:2;color:#cce2e5}
-.result-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.plan{display:flex;flex-direction:column;background:linear-gradient(160deg,rgba(16,43,56,.9),rgba(9,27,38,.82));border:1px solid var(--line);border-radius:18px;padding:22px}
-.plan.best{border-color:rgba(73,231,208,.55);box-shadow:0 0 40px rgba(73,231,208,.1)}.plan .flag{align-self:flex-start;font:800 10px ui-monospace,monospace;letter-spacing:.12em;color:#05141b;background:var(--grad);padding:4px 8px;border-radius:6px;margin-bottom:10px}
-.plan h3{margin:0;font-size:17px}.price{font-size:38px;font-weight:800;letter-spacing:-.05em;margin:8px 0 2px}.price small{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0}.plan ul{list-style:none;padding:0;margin:12px 0 18px;color:var(--muted);font-size:14px;flex:1}.plan li{padding:4px 0}.plan li:before{content:"✓ ";color:var(--cyan)}
-.buybox{margin-top:18px}.buybox[hidden]{display:none}.buybox .card{max-width:520px}#paypal-btns{margin-top:12px;min-height:44px}
-.keybox{font:700 16px ui-monospace,monospace;background:#06121a;border:1px solid rgba(200,255,139,.35);border-radius:10px;padding:12px;word-break:break-all;color:var(--lime);margin:10px 0}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.cat{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}.cat b{display:block;margin-bottom:2px}.cat span{color:var(--muted);font-size:13px}
-.faq details{border-top:1px solid var(--line);padding:14px 0}.faq summary{cursor:pointer;font-weight:700;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";float:right;color:var(--cyan)}.faq details[open] summary:after{content:"–"}.faq p{color:var(--muted);margin:8px 0 0;font-size:15px}
-.demo-bar{background:rgba(255,196,87,.12);color:#ffc457;text-align:center;font-size:13px;padding:6px}
-@media(max-width:900px){.scan-grid{grid-template-columns:1fr}.plans{grid-template-columns:repeat(2,1fr)}.cats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.brand{white-space:nowrap}.nav-links a:nth-child(3){display:none}.plans,.cats{grid-template-columns:1fr}.card{padding:18px}.hero{padding:44px 0 36px}.verdict{padding:16px}.findings li,.result-foot{padding-left:16px;padding-right:16px}}
-
-</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%230f8a56%22/%3E%3Cstop offset=%221%22 stop-color=%22%233cc878%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%225.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 9 L12 18 L21 27%22/%3E%3Cpath d=%22M43 9 L52 18 L43 27%22/%3E%3Cpath d=%22M36 7.5 L28 28.5%22/%3E%3C/g%3E%3Cpath fill=%22%23fff%22 d=%22M6 40 C13 40 18 36 24 36 H58 V44 H48 C48 48 45 51 42 52 V54 H50 V59 H14 V54 H22 V52 C19 51 16 48 16 44 H14 C10 44 7 42 6 40 Z%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAM4ElEQVR4nNxbCXQV1Rn+7rwHCSQkJCQkRECWACrqYZHiAqgoUoEqICQgClpbSz1gceO4nmNtlUVUWuxRxGKPtSIxEVREBeQ0LGWVAhJqICFhk5BAVkjygGR677w3M3fm3llYCqH/O+fduXPX///+5S7vBeGD4t4cmxhAs7uUgDoEqnoNIUo7+jqZENJShQqFEPoN0Dz9ViNpOK/a8kK5SvMKVx7Js/4USTnNRvKRflTtfS19KKUNSmg+LwCyoj6qcdWhjL+We/FG3AqTZv2yVWPzuldo51PoIEESngXMhBg9EMt7M+9Uzh4INwujvl5Hry8pDw9L+OHD/fFVFOUMFf6flcbo3xc8MK8aDiQXABVumzfHTaISnUkFnKK4IOmG/FlpBoe8gazCvbflpeX6OIqhGVAJSuj39IJxCz5CuHsLBWT8J8SPf4YoeJt2EUs8EBTL3VOzneQ9sY2j54lz3mzHzcPaTyz9GpmY17eqPPv7jXZerRqQNTaQcDi4UAEmwgGp87Z5F+TT49vheH01qk7XmvW1csWKPIe0I/JsnrZy+jB3Lyl/GhmfNugsB3n+Ew8Hp5II82HRqDbk7Wp/dsiHuxXfs/7eu2MK7r6yr/Zq9aGdmJL7LmrPhCRChM6MMC/7vCXznNaDJOzPB+bqPBsmkDhn/BCq9n8P1/XDlIhsWmwiXrllAoZ26osdZfs0BoT6RMyP73ErHrtumD4VdI5LQSMt33g0X8u3o/2+1G8chnTshZ3HilDbeMo6H8V7nkZUAbkrOfOGTceythayOpoGdHr5oeiaQIgxr0DTIv8S19Meie2Rc89zSGoRp+Vv63AdBi6ejrqG09LJgdOESVcPhp2SaT9sHi2bRWHpsBeQ0qK19n7wFddjwqo5KKg6Aivy3qCFNQIKTT9on/VE10MZb9UprLAmLjSNJinOjZwHYZPs2joVn937vMG8hlpMAh69/ucIGyHMdsyWOYd2TUIH9EzsCDvtoEiz8kd7DjWYZ5QUHYdFQ6ZrWmIgD90HcOMgPI5qzJsDDaRdTKD+N+xZYe+pTH4nt3l42nx663b4fNRLaBPdCjJy9AWRfjO7DxTanG5swPLirXCixKhYZN31LDq3SgGvsabD8zZbKqvpmswS38zsTyWQap8cbELQJWpOXkW3hDR8PvJFKfNldVV4f9cK0+Y55HVomilBjE6/WWj77cFtqD5dp7V7f/cKlNVXSYWwmGpC17hUCZOwRSkIwqDl7a7+7Lf9FRIIjDwXm2fILxn5Atpwaq9TeX0N7ls2g/PikAp36JW9EN+8pdA+u2C9MW5twymMX/k6ykMnJEJohUV3Ttc0wct8ZVGCPo+kJqDeeC4276T2jPmRX76KfVUlUpvn8xndRPU/WluJNT/lWcYtqi5FxoqZDkKgmqAJoa3N5uEdkgm5UaGOJNV85x3n3WxeY/4LjvlIxypE4aa0TMCgtGuFPrIL10OmgcU1pchcOUsqhAQqhE/usGuCyY9zHqlMA1KdHQaMvG/kq0us7S3Im/2PSb9Fi8t2+mTvGsO7A9Y47yWERYOfMTTBzo9MM+hDKtOAeL8271vt+ckLQg3nx3cfJPSzuXQPDteWS+ehz6/4RCnGrZqNCjchxKbIbd7WL32MV/zYfAu6GMmhcV7GfEX9Cc3h+bF5HYl+Kd3RITZJ6Cus/oAdeXucZ0K4f/UcVJw6KQqheSw+vO0JtAg0d+VLTxUvm2fpY73upjbbWhiMIX/vF3/E3sqf4BTnicT7j6XqbycWMZbv3ypBXh7n99WUYPx3ck1Ijo7HpG6D4baHQMRhKubkRJvX88ImOkJVp2oRoDs1pzhv0aTIOrRFsDlGdOon9LVs/xZz2WxBXu6bWHdBJWDsHO3kJxqwRHGyeR7B+Tu+0cKTndhyNHvEc+jWOk0a52UIjOj0M7QMRgl95US8P/GcdMQn0a0zU/VOsW2FvtjC6aPCf1rG5X2cal0RijZvPcZSKTIhjP1yhqbydmJ+IXv4s+jSOtXB5lWLcDK6DRD6OHTyOLaWFViQV13W9p3p6u8ftz2lLYTsVHHqBCatnUsXUCFfwlT8Sryw+qgW42VCSKRCWDL8eW1iziGVoH1MG/Rr201ov2hvLmReW+ZDutAxFt3+tObxZcxPyH1Dc5JeyAsaIEOe2PIsxrNw5ySEz0Y8r03Q7rDM0Her0K6RVlxSvCHCuzEglzeR98+8N6i6j/PUALttF1FNGLXsNbkQ6MRyDCHYbI2m93UVNz5rj+ShlG6cvBwW6/Pjs0CeOCJvlmtRwBN5yX6+iGrCqK+chZA97Dl0iefMgX4GpfW07Ot1+rRwned+vvMFRd6nD4DHe6YJY7+eJY3DTAifDJ2uhTxd4mPTRedXTUPYqsM7XPfzLGIwby9jvpIuhCaueUtq83qc9xKC4zoAumYQE3ndu+vQsGOp0cwcJEJo2yIej1w9RHuOi2qJIR16C3WW7NuIM2oDnOI8yz/S4060pQsbOzHk78+dg8KaEhfEwTEt8if1AV7I222pqOYoxiyfIRWCXvEeGvubKeIVRPa+9Z7qaszaxrx/bw+4RRXFEXmIyDvF+X1UCBlfz8SxevMGijm2v+V/pz33SU4XmMirOID86kOWcXXkeWF/kL/KciJ0LFSNBw21dxYeL0SZhun5QNwver2siyrMF4HlLo5Y88QhXxE6iWXFmxEfFYOdx4vx+LoFdKl8UmvePiZJc4I8vfXDUuyuPOipvmfoAfnXh7ZpJ0e7KvbjqS0L6Y7xuKkY5NxuqIw0bf5E1bQRu6T4uzrrDQ1zWOGbF9Xzrk6h7V7qk4mJPcLH318d2Ipp/1ogjCO/g+RtWD4/WTu/N1gk7b1JqvbaJkEDBb1R5EvXENjyhKvEdWFoCPvqQk9sVBI+3bEjDVve1EC9uXO5VVj2/sT3PL/BMJRcZdstrfR+npeoCm7FFtn1GXHdLGcSLz55VGhvRUiBDClIkOfLzxZ5vr+gm7d32s9rncKah72cQ+hczu3t/djH8RvnvVLFLc5bOlUhUatI6nCG57Wf5/MyJuDJBLj68jjPl8tWvEEZ8rzE/SIilnunnuf2DuOcTZz3EmLQ2+Yjtql623yftl3RNymdxv2u2hF1WkwiYoLRaArU+9tpEjOjPgBEfm7vZZvsgcVmdsJzd8e+uCnlKjRlMqObqRnasZrFBygm0pY4ryNP01i6ObmzY2/c26k/bpVcbDRdspqJbkZBJ6Rj6FF4Kr3iZltYLaWnwv1TeuD2K67D5UiC74HNBxiFEaT/cOMD0gOMy5lkPk5xivMvbvwIW0r34v+GiONuUB7n6+m1dOaK2Xhj+xKEIuf1lzUJu1phJajVEjThL7uW48M9qzG6y80YfuUN1CckaD+FYVdPlxPJ1huaI+z4wcPq+fwOb8eYeZdMGHVUS29a+YxLyJavaxRu3aO4xXk+L1upsU6O1FbgUtGRunIRWVuc91qBCjdDWuqxtjeEQz/rjuThUtHast3heXBre/OwRnaSxfGpClEAcEdelCSjjwtzNbW62HSmsQGLD6x1RhjinkC2hwhrAORq5Od3eOw8MCdys3MxKevgOpSEKk3vDh5pGMirdu+v1yOmBoTOdz8/c0c2th0vxMWijcfz8XbBcnAT9m3zBn9hxqroeYBacr77+RNn6vBQ7lxsLM3H/5q+ObINU76fT9cpIYmNQ4jzxrxVUSjsHyaBhNF9xtEX7S1qROSSdEvZj5s/P7AJB2vL0IGeArOftF5I2l5ZhFn/ycHColXOu1ZijfNGnsAqnEiePucxrLfLkHe7n4eLML44sBmjV8/AhaaHN/0JuWV5EE6QPG1eFZE3j/N+ZCwvdYvzzsgDbidGF5rONc47rXMi+aUkffnUKLWynh7XIl5f4cka28/ffxzzDpoS9fvuSe08w/Wegv/PEdTq6oTYZKVg2LwQPap/Fz5s3fKTuqZGDnHeWUOVd3Zf+/KpsJWr0a8Ropb5/r19UxQCkTtEq80bPq4sQPAqe9ZY1v5Xp+BBqh2N7t5ebZrMwyHOQ4K8gsZGggnrB8yuCWcjVJC54Fva5gW/5/ZNjmRxnojRjX6e2jRg9kq9mcBJ98WTF9DefmVdGVrjK+E7N5yz9c6NSMqd3vtqp4/NC59AuJv0uLucv2HA65PBkQIb7cl899fU3T/N3KWTOfhxmHrqdT8fuWhwLj+vOG8Ik1WaamferCmh7lmTR9GG82gnV3A8nwXyxDICcdEoS16v44W8vZxHXu8v3E8xURuf3DBwzhJIyFEAOl2VM/kh2vnjVLK9/awP9PJz/YepU3/6vYXvOK+q/6bt3t4w8PWFbvx5CkCn9Kypyc2bNQyndnEDUdVracueVDBJTcHmVYJj9JGejpAfaPWtzRD8au2gGWXwQf8FAAD//6hdyQUAAAAGSURBVAMAk6SvWmXHyFQAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<script>try{var t=localStorage.getItem('cw-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){t='light'}document.documentElement.setAttribute('data-theme',t)</script>
 <link rel="stylesheet" href="aegis-scan.css">
 </head>
 <body>
 <div class="demo-bar" id="demoBar" hidden>Demo mode: results below are made up so you can see the layout. Nothing is uploaded.</div>
-<nav class="nav"><div class="wrap nav-in"><a class="brand" href="index.html"><span class="brand-dot"></span>Codewright Guild</a><div class="nav-links"><a href="#scan">Scan a JAR</a><a href="#threats">Threats</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="dashboard.html">Dashboard</a></div><div class="nav-auth-slot"></div></div></nav>
+<nav><div class="wrap nav-in"><a class="logo" href="index.html"><span class="logo-img" role="img" aria-label="Codewright Guild"></span><span>Codewright Guild</span></a><div class="nav-links"><a href="#scan">Scan</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="dashboard.html">Dashboard</a></div><div class="nav-auth-slot"></div><button class="theme-toggle" id="themeBtn" type="button" aria-label="Toggle colour theme">◐</button></div></nav>
 <main>
-<section class="hero"><div class="wrap hero-grid"><div>
-  <div class="eyebrow">Java archive security · Windows + Linux</div>
-  <h1>Look inside the JAR.<br><span class="grad">Before you run it.</span></h1>
-  <p class="lead">Upload a Java archive and AegisScan reads it as a ZIP, then checks the code for token stealers, RATs, downloaders and other trojans, even when the code is obfuscated. Your file is never run, never stored, and deleted the moment the check ends.</p>
-  <div class="actions"><a class="btn btn-primary" href="#scan">Scan a JAR <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#how-it-works">How it works</a></div>
-  <p style="margin-top:20px"><span class="status-pill" id="statusPill">Early access · checking server…</span></p>
-</div><div class="hero-visual"><nav class="garage" id="garage" aria-label="Quick menu">
-  <div class="garage-head"><span>AEGISSCAN</span><span class="rec">SYSTEM READY</span></div>
-  <a class="gm on" href="#scan" data-desc="Drop a JAR and get a verdict, the threat level and the exact reasons. The file is never run."><i>01</i><b>Scan a JAR</b></a>
-  <a class="gm" href="#threats" data-desc="The eight kinds of trojan it hunts, ranked by how much damage they can do."><i>02</i><b>Threat board</b></a>
-  <a class="gm" href="#pricing" data-desc="A few free checks to start. Then a single check, a pack, or a monthly pass."><i>03</i><b>Get checks</b></a>
-  <a class="gm" href="#faq" data-desc="What happens to your file, what the verdicts mean, and how checks are counted."><i>04</i><b>Questions</b></a>
-  <div class="garage-desc" id="gdesc" aria-live="polite"></div>
-  <div class="garage-foot"><span><kbd>&uarr;&darr;</kbd> MOVE</span><span><kbd>ENTER</kbd> SELECT</span><button class="snd-btn" type="button" aria-pressed="false">SOUND OFF</button></div>
-</nav></div></div></section>
-
-<section class="section scanner" id="scan"><div class="wrap">
- <div class="section-head"><div class="kicker">Scan a file</div><h2>Drop a JAR, get a verdict.</h2><p>Every new visitor gets a few free checks. After that, a paid check is used up only when a scan finishes.</p></div>
- <div class="scan-grid">
-  <div class="card">
-   <label class="drop" id="drop" tabindex="0"><input type="file" id="file" accept=".jar,.zip,application/java-archive,application/zip"><div><div class="ico">{ }</div><b id="dropTitle">Drop a .jar file here, or click to choose</b><small>Up to <span id="maxMb">50</span> MB · never stored · deleted after the check</small></div></label>
-   <div class="filebox" id="filebox" hidden><div><div class="fname" id="fname"></div><div class="fsize" id="fsize"></div></div><div><button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Remove</button> <button class="btn btn-primary" id="scanBtn" type="button">Scan this file</button></div></div>
-   <div class="console" id="console" hidden aria-live="off">
-    <div class="con-top"><span id="conName"></span><span id="conState">UPLOADING</span></div>
-    <div class="con-grid">
-     <ol class="stages" id="stages"><li data-s="up" class="act"><i>01</i>Upload<em></em></li><li data-s="an"><i>02</i>Unpack &middot; read &middot; judge<em></em></li><li data-s="ve"><i>03</i>Verdict<em></em></li></ol>
-     <div class="radar-wrap"><div class="radar" id="radar" role="img" aria-label="Scanner radar"></div></div>
-    </div>
-    <div class="con-bar" id="conBar"><i></i></div>
-    <div class="con-read"><span>Classes read<b id="cCount">0</b></span><span id="conNote">Nothing is run</span><button class="snd-btn" type="button" aria-pressed="false">SOUND OFF</button></div>
-   </div>
-   <div class="status-line" id="status" role="status" aria-live="polite"></div>
-   <div class="result" id="result" hidden></div>
-  </div>
-  <aside class="card side">
-   <h3>Your checks</h3><p>Free checks are counted per network address to stop abuse.</p>
-   <div class="quota"><big id="qNum">–</big><span id="qLabel">loading…</span></div>
-   <h3>Have a licence key?</h3><p>Paste it to use the checks you bought.</p>
-   <div class="field"><input id="licIn" placeholder="AEGIS-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="80"><button class="btn btn-ghost btn-sm" id="licBtn" type="button">Use</button></div>
-   <p class="tiny" id="licMsg"></p>
-   <p class="tiny">No key yet? <a href="#pricing">See pricing</a>.</p>
-  </aside>
+<section class="hero" id="scan"><div class="wrap narrow">
+ <div class="mark" aria-hidden="true">{ }</div>
+ <h1>Is this JAR safe to run?</h1>
+ <p class="lede">Drop it in and AegisScan checks it for trojans and token stealers. Your file is never run, and it's deleted after the check.</p>
+ <div class="card">
+  <label class="drop" id="drop" tabindex="0"><input type="file" id="file" accept=".jar,.zip,application/java-archive,application/zip"><b>Drop your .jar here or click to choose</b><span class="muted">Up to <span id="maxMb">50</span> MB</span></label>
+  <div class="filebox" id="filebox" hidden><div><div class="fname" id="fname"></div><div class="tiny" id="fsize" style="margin:0"></div></div><div><button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Remove</button> <button class="btn btn-primary" id="scanBtn" type="button">Scan this file</button></div></div>
+  <div class="meter" id="meter" hidden><i></i></div>
+  <div class="status-line" id="status" role="status" aria-live="polite"></div>
+  <div class="result" id="result" hidden></div>
  </div>
+ <p class="quota"><b id="qNum">–</b> <span id="qLabel">checking your free checks…</span></p>
+ <details class="key"><summary>I have a licence key</summary><div class="field"><input id="licIn" aria-label="Licence key" placeholder="AEGIS-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="80"><button class="btn btn-ghost btn-sm" id="licBtn" type="button">Use key</button></div><p class="tiny" id="licMsg"></p></details>
 </div></section>
-
-<section class="section" id="how-it-works"><div class="wrap"><div class="section-head"><div class="kicker">How it works</div><h2>Static analysis only. Nothing runs.</h2><p>Your file is opened as a ZIP and its bytecode is read like text. We never start the program, so a virus inside can't do anything.</p></div><div class="steps"><article class="step"><span class="step-num">01 / UPLOAD</span><h3>Send the JAR</h3><p>It travels over an encrypted link to a private scanning machine.</p></article><article class="step"><span class="step-num">02 / UNPACK</span><h3>Read it as a ZIP</h3><p>Classes, resources, nested JARs and metadata are listed and read, with limits that stop zip bombs.</p></article><article class="step"><span class="step-num">03 / ANALYSE</span><h3>AI reads the code</h3><p>A neural network and a code language model flag code that behaves like known trojans or looks unlike normal code.</p></article><article class="step"><span class="step-num">04 / VERDICT</span><h3>Report, then delete</h3><p>You get the verdict and the reasons. The file is deleted straight after.</p></article></div></div></section>
-
-<section class="section" id="threats"><div class="wrap"><div class="section-head"><div class="kicker">Threat board</div><h2>What it hunts.</h2><p>Behaviour, not just names. Renamed classes and scrambled strings don't hide what code does with the network, files and your account data. Ranked by how much damage each kind can do.</p></div><div class="board"><div class="board-row"><span class="rk">01</span><div><b>Remote access trojans</b><span class="d">Remote control: shells, screenshots, key logging.</span></div><div class="heat">Damage<div class="pips lv5"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i></div></div></div><div class="board-row"><span class="rk">02</span><div><b>Ransomware</b><span class="d">Encrypts or wipes files.</span></div><div class="heat">Damage<div class="pips lv5"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i></div></div></div><div class="board-row"><span class="rk">03</span><div><b>Token stealers</b><span class="d">Reads game or app session tokens and sends them out.</span></div><div class="heat">Damage<div class="pips lv4"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i></div></div></div><div class="board-row"><span class="rk">04</span><div><b>Credential stealers</b><span class="d">Browser passwords, cookies, Discord tokens, wallets.</span></div><div class="heat">Damage<div class="pips lv4"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i></div></div></div><div class="board-row"><span class="rk">05</span><div><b>Downloaders</b><span class="d">Fetches and runs a second stage from a server or webhook.</span></div><div class="heat">Damage<div class="pips lv4"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i></div></div></div><div class="board-row"><span class="rk">06</span><div><b>Persistence</b><span class="d">Installs itself to start again, or infects other JARs.</span></div><div class="heat">Damage<div class="pips lv3"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i><i></i></div></div></div><div class="board-row"><span class="rk">07</span><div><b>Spyware</b><span class="d">Collects system and personal data quietly.</span></div><div class="heat">Damage<div class="pips lv3"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i><i></i></div></div></div><div class="board-row"><span class="rk">08</span><div><b>Crypto miners</b><span class="d">Uses your CPU to mine in the background.</span></div><div class="heat">Damage<div class="pips lv2"><i class="lit"></i><i class="lit"></i><i></i><i></i><i></i></div></div></div></div></div></section>
-
-<section class="section" id="pricing"><div class="wrap"><div class="section-head"><div class="kicker">Pricing</div><h2>Pay only for what you check.</h2><p>One-time packs, no subscription needed. Your licence key arrives right after payment and is also shown on your dashboard.</p></div>
+<section class="section alt" id="how-it-works"><div class="wrap"><h2>How it works</h2><ol class="steps"><li><b>Upload your JAR.</b><p class="muted">It travels over an encrypted link to a private scanning machine.</p></li><li><b>We read the code.</b><p class="muted">AI looks for trojan behaviour. The program is never started.</p></li><li><b>Get your answer.</b><p class="muted">You see the verdict and the reasons, then the file is deleted.</p></li></ol><p class="tiny" style="margin-top:28px"><b>A clean result is not a guarantee.</b> Scanners can miss things, so keep your antivirus on and only run files you trust.</p></div></section>
+<section class="section" id="pricing"><div class="wrap"><h2>Need more checks?</h2><p class="muted" style="margin:-14px 0 24px">Pay once, no account needed. Your licence key appears right after payment.</p>
 <div class="plans" id="plans"></div>
 <div class="buybox" id="buybox" hidden><div class="card"><h3 id="buyTitle" style="margin:0 0 4px"></h3><p class="tiny" style="margin:0 0 8px">Pay with PayPal or a card. No account needed.</p><div id="paypal-btns"></div><div class="status-line" id="buyStatus" role="status" aria-live="polite"></div><div id="keyArea" hidden><p style="margin:12px 0 0">Payment received. Your licence key:</p><div class="keybox" id="keyText"></div><button class="btn btn-primary btn-sm" id="keyUse" type="button">Use this key now</button> <button class="btn btn-ghost btn-sm" id="keyCopy" type="button">Copy</button> <button class="btn btn-ghost btn-sm" id="keySave" type="button">Save .txt</button><p class="tiny">Keep it somewhere safe: anyone with the key can use your checks.</p></div></div></div>
 <p class="tiny" style="margin-top:16px">Prices in USD. Taxes and PayPal fees are handled at checkout. Fair use on monthly passes: up to 200 files and 50 MB per file.</p></div></section>
 
-<section class="section"><div class="wrap pipeline"><div class="pipeline-visual"><div class="terminal-top"><i></i><i></i><i></i></div><div class="pipeline-line">01&nbsp; archive.jar <b>RECEIVED</b></div><div class="pipeline-line">02&nbsp; ZIP container <b>UNPACKED</b></div><div class="pipeline-line">03&nbsp; Java classes <b>READ, NOT RUN</b></div><div class="pipeline-line">04&nbsp; verdict + reasons <b>SENT</b></div><div class="pipeline-line">05&nbsp; your file <b>DELETED</b></div><div class="progress"></div></div><div class="notice"><h3>A clean result is not a guarantee.</h3><p>AegisScan is an AI-assisted scanner and it is still young. It can miss new or heavily disguised malware, and it can flag harmless code as suspicious. Treat the verdict as a strong hint: only run files you trust, keep your usual antivirus on, and ask the author when something is flagged.</p></div></div></section>
-
-<section class="section faq" id="faq"><div class="wrap"><div class="section-head"><div class="kicker">Questions</div><h2>Good to know.</h2></div>
-<div class="grp">Your file</div>
+<section class="section faq" id="faq"><div class="wrap narrow"><h2>Questions</h2>
+<details id="threats"><summary>What does it look for?</summary><p>Remote access trojans, ransomware, token stealers, password and wallet stealers, downloaders, malware that reinstalls itself or infects other JARs, spyware and crypto miners.</p></details>
 <details><summary>Is my file kept?</summary><p>No. While it is being checked it sits briefly on the scanning machine, then it is deleted when the check ends, even if the check fails. We don't keep a copy, and we don't keep your report either: the results on this page, and the Save button, are the only copies, and they stay on your device. We keep a small log: the time, your network address (for the free-check limit) and the verdict.</p></details>
 <details><summary>Do you run my JAR?</summary><p>Never. The code is read as data, not started. Nothing from your file executes on our machine.</p></details>
 <details><summary>How big can the file be?</summary><p>Up to 50 MB. Bigger files are refused before they are sent.</p></details>
-<div class="grp">Results</div>
 <details><summary>What do the four verdicts mean?</summary><p><b>Clean:</b> nothing looked like a trojan. <b>Suspicious:</b> the code does things trojans often do, or looks unlike normal code, but there isn't enough evidence to call it malicious: read the reasons and the places in the code they point to. <b>Malicious:</b> it matches known trojan behaviour, so don't run it. <b>Incomplete:</b> something stopped us reading all of it, such as a damaged archive, a password-protected ZIP or a file nested too deep. An incomplete check does not use up a paid check.</p></details>
-<details><summary>What is the threat level?</summary><p>A quick read of how worried to be: Low for clean, Elevated or High for suspicious, Critical for malicious, and Unknown when the check was incomplete. It comes from the verdict and the strongest finding. It is a summary, not a guarantee.</p></details>
 <details><summary>Will it find obfuscated malware?</summary><p>It is built to. It judges what the code does, not what things are called, and it is trained on obfuscated code. But heavy disguise can still get past it, so a clean result is never proof.</p></details>
 <details><summary>It flagged my own mod. What now?</summary><p>Read the reasons first. If they point at specific code, check that code. If the result rests on the AI score alone, with no specific reasons, it can be a false alarm. Tell us with the "Right / Wrong" buttons under the result: that is how the scanner gets better.</p></details>
 <details><summary>Can the scanner be wrong?</summary><p>Yes. It can miss new or heavily disguised malware, and it can flag harmless code. Treat the verdict as a strong hint, keep your usual antivirus on, and only run files you trust.</p></details>
-<div class="grp">Checks and payment</div>
 <details><summary>How do the free checks work?</summary><p>Every visitor gets a few free checks, counted per network address so they can't be used over and over. "Your checks" shows how many are left. A check is only used when the scan finishes with a real verdict.</p></details>
 <details><summary>What does the monthly pass include?</summary><p>Unlimited checks with fair use of up to 200 files a month and 50 MB per file, plus a priority queue.</p></details>
 <details><summary>Do I need an account to pay?</summary><p>No. Pay as a guest with PayPal or a card and your licence key appears straight away. It is also shown on your dashboard. If it doesn't arrive, email us with your order number.</p></details>
-<details><summary>What do the stars and Right / Wrong buttons do?</summary><p>They send us a star rating and whether the verdict was right. Nothing else: no file, no file name. It helps us tune the scanner.</p></details>
+<details><summary>What do the Right / Wrong buttons do?</summary><p>They tell us whether the verdict was right. Nothing else: no file, no file name. It helps us tune the scanner.</p></details>
 </div></section>
 </main>
-<footer class="footer"><div class="wrap footer-in"><span>© Codewright Guild · AegisScan</span><span><a href="privacy.html">Privacy</a> · <a href="index.html#contact">Contact</a> · <a href="dashboard.html">Dashboard</a></span></div></footer>
-<script src="aegis-fx.js"></script>
+<footer><div class="wrap">© Codewright Guild · <a href="privacy.html">Privacy</a> · <a href="index.html#contact">Contact</a> · <a href="dashboard.html">Dashboard</a></div></footer>
 <script src="tunnels.js"></script>
 <script>
 (function(){'use strict';
@@ -147,7 +66,7 @@ var PLANS=[
   {id:'Single',name:'Single check',price:3,unit:'one file',feats:['1 file check','Full report','Never expires']},
   {id:'Pack10',name:'10 checks',price:15,unit:'$1.50 each',feats:['10 file checks','Full report','Never expires']},
   {id:'Pack40',name:'40 checks',price:25,unit:'about $0.63 each',best:true,feats:['40 file checks','Full report','Never expires']},
-  {id:'Monthly',name:'Monthly pass',price:49,unit:'per month',feats:['Unlimited checks (fair use 200)','Priority queue','Cancel any time']}
+  {id:'Monthly',name:'Monthly pass',price:49,unit:'per month',feats:['Up to 200 checks a month','Priority queue','Cancel any time']}
 ];
 var demo=/[?&]demo\b/.test(location.search);
 var $=function(i){return document.getElementById(i)};
@@ -178,69 +97,32 @@ async function doScan(file){
   var h={};if(state.lic)h['X-Licence']=state.lic;
   return Tunnels.upload('pay','/api/scan',file,h,progress);
 }
-var STAGES=['up','an','ve'],STATE_TXT={up:'UPLOADING',an:'ANALYSING',ve:'VERDICT'};
 var calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-function fx(n){try{AegisFX.play(n)}catch(e){}}
-function setStage(cur){
-  var lis=$('stages').children,ci=STAGES.indexOf(cur);
-  for(var i=0;i<lis.length;i++)lis[i].className=i<ci?'done':i===ci?'act':'';
-  $('conState').textContent=STATE_TXT[cur]||'';
-}
-function conShow(name){
-  var c=$('console');c.hidden=false;c.classList.add('run');
-  $('conName').textContent=name;$('cCount').textContent='0';$('radar').textContent='';$('conNote').textContent='Nothing is run';
-  var b=$('conBar');b.classList.remove('busy');b.firstElementChild.style.width='0';state.analysing=false;setStage('up');
-}
-function conHide(){var c=$('console');c.hidden=true;c.classList.remove('run')}
+function meter(on){var m=$('meter');m.hidden=!on;m.classList.remove('busy');m.firstElementChild.style.width='0'}
 function progress(p){
-  var b=$('conBar');
-  if(p<1){b.classList.remove('busy');b.firstElementChild.style.width=(p*100)+'%';setStatus('Uploading… '+Math.round(p*100)+'%');return}
-  b.firstElementChild.style.width='100%';
-  if(!state.analysing){state.analysing=true;b.classList.add('busy');setStage('an');fx('whir');setStatus('Uploaded. Analysing the code…')}
-}
-function countUp(el,to,done){
-  if(calm||to<=0){el.textContent=to;return done()}
-  var steps=Math.min(24,to),i=0,iv=setInterval(function(){
-    i++;el.textContent=Math.round(to*i/steps);if(i%3===0)fx('tick');
-    if(i>=steps){clearInterval(iv);el.textContent=to;done()}
-  },30);
-}
-async function reveal(d){
-  var b=$('conBar');b.classList.remove('busy');b.firstElementChild.style.width='100%';
-  setStage('ve');$('conNote').textContent='Reading the verdict';
-  await new Promise(function(ok){countUp($('cCount'),+d.classes||0,ok)});
-  $('console').classList.remove('run');
-  $('stages').children[2].className='done';$('conState').textContent='COMPLETE';$('conNote').textContent='File deleted';
-  setStatus('Done.');
-  renderResult(d);
-}
-function blips(n){
-  var r=$('radar');r.textContent='';
-  for(var i=0;i<Math.min(n,12);i++){
-    var a=(i*137.5)*Math.PI/180,rad=.22+((i*37)%55)/100,x=50+Math.cos(a)*rad*50,y=50+Math.sin(a)*rad*50;
-    var e=el('i','blip');e.style.left=x+'%';e.style.top=y+'%';e.style.animationDelay=(.4+i*.18)+'s';r.appendChild(e);
-  }
+  var m=$('meter');
+  if(p<1){m.firstElementChild.style.width=(p*100)+'%';setStatus('Uploading… '+Math.round(p*100)+'%');return}
+  m.classList.add('busy');setStatus('Checking the code…');
 }
 
 /* ---------- quota panel ---------- */
 function showQuota(q){
   state.quota=q;
   var n=$('qNum'),l=$('qLabel');
-  if(!q){n.textContent='–';l.textContent='server not reachable';return}
+  if(!q){n.textContent='';l.textContent='The scanner is offline right now. Please try again shortly.';return}
   if(q.unlimited){n.textContent='∞';l.textContent='monthly pass'+(q.until?' until '+q.until:'');return}
   var total=(q.free_left||0)+(q.credits||0);
   n.textContent=total;
-  l.textContent=q.credits?(q.credits+' paid + '+(q.free_left||0)+' free left'):'free checks left'+(q.free_total?' of '+q.free_total:'');
+  l.textContent=q.credits?(q.credits+' paid + '+(q.free_left||0)+' free left'):'free checks left';
   if(q.max_mb){CFG.MAX_MB=q.max_mb;$('maxMb').textContent=q.max_mb}
 }
 async function refreshQuota(){
-  try{showQuota(await getQuota());setPill(true)}catch(e){showQuota(null);setPill(false)}
+  try{showQuota(await getQuota());}catch(e){showQuota(null)}
 }
-function setPill(on){var p=$('statusPill');p.textContent=on?(demo?'Demo mode':'Early access · scanner online'):'Early access · scanner offline right now';p.style.color=on?'':'#ffc457';p.style.borderColor=on?'':'rgba(255,196,87,.3)'}
 
 /* ---------- file choice ---------- */
 function pick(f){
-  $('result').hidden=true;setStatus('');conHide();
+  $('result').hidden=true;setStatus('');meter(false);
   if(!f){state.file=null;$('filebox').hidden=true;return}
   var ok=/\.(jar|zip)$/i.test(f.name);
   if(!ok){setStatus('Please choose a .jar file.',true);return}
@@ -264,104 +146,67 @@ $('clearBtn').onclick=function(){$('file').value='';pick(null)};
 
 /* ---------- scanning ---------- */
 var KIND={tokenstealer:'Token stealer',credentialstealer:'Credential stealer',rat:'Remote access trojan',downloader:'Downloader',persistence:'Persistence / spreading',ransomware:'Ransomware',cryptominer:'Crypto miner',spyware:'Spyware'};
-var VERD={clean:['CLEAN','No threats found','Nothing in this file looked like a trojan. That lowers the risk but is not proof it is safe.'],
- suspicious:['SUSPICIOUS','Looks suspicious','Some code behaves like a trojan or is very unusual. Read the reasons below before you run this file.'],
- malicious:['MALICIOUS','Likely malicious','This file contains code that matches known trojan behaviour. Do not run it.'],
- incomplete:['INCOMPLETE','Could not check everything','Part of the file could not be read, so the result may be missing something. This did not use up a paid check.']};
-function threatOf(d){
-  var hi=(Array.isArray(d.findings)?d.findings:[]).some(function(f){return f.severity==='high'});
-  if(d.verdict==='clean')return {n:1,t:'Low'};
-  if(d.verdict==='suspicious')return hi?{n:4,t:'High'}:{n:3,t:'Elevated'};
-  if(d.verdict==='malicious')return {n:5,t:'Critical'};
-  return {n:0,t:'Unknown'};
-}
-var SOUND_FOR={clean:'ok',suspicious:'warn',malicious:'alarm',incomplete:'clunk'};
+var VERD={clean:['No threats found','Nothing looked like a trojan. That lowers the risk, but it is not proof the file is safe.'],
+ suspicious:['Be careful: this looks suspicious','Some code behaves like a trojan or is very unusual. Read the reasons before you run it.'],
+ malicious:['Do not run this file','It contains code that matches known trojan behaviour.'],
+ incomplete:['We could not check everything','Part of the file could not be read. This did not use up a paid check.']};
 function renderResult(d){
   var r=$('result');r.textContent='';r.hidden=false;
   var vk=VERD[d.verdict]?d.verdict:'incomplete',v=VERD[vk];
   r.className='result v-'+vk;
-  var top=el('div','verdict');top.appendChild(el('span','v-badge',v[0]));
-  var t=el('div');t.appendChild(el('h3','',v[1]));t.appendChild(el('p','',d.summary||v[2]));top.appendChild(t);
-  var th=threatOf(d),box=el('div','threat');box.appendChild(el('small','','Threat level'));
-  var pips=el('div','pips lv'+th.n+(th.n?'':' unk'));for(var i=0;i<5;i++)pips.appendChild(el('i'));
-  box.appendChild(pips);box.appendChild(el('b','',th.t));top.appendChild(box);r.appendChild(top);
-  var P=pips.children;
-  for(var k=0;k<th.n;k++)(function(k){setTimeout(function(){P[k].classList.add('lit');fx('tick')},calm?0:150+k*110)})(k);
-  setTimeout(function(){fx(SOUND_FOR[vk])},calm?0:150+th.n*110+80);
+  var top=el('div','verdict');top.appendChild(el('h3','',v[0]));top.appendChild(el('p','',v[1]));
+  if(d.summary)top.appendChild(el('p','tiny',d.summary));r.appendChild(top);
   var fs=Array.isArray(d.findings)?d.findings.slice(0,50):[];
-  blips(fs.length);
   if(fs.length){
     var ul=el('ul','findings');
-    fs.forEach(function(f,i){
-      var sev=['high','medium','low'].indexOf(f.severity)>=0?f.severity:'low';
-      var li=el('li');li.appendChild(el('span','sev sev-'+sev,sev));
-      li.appendChild(el('div','why',(KIND[f.kind]?KIND[f.kind]+': ':'')+String(f.reason||'')));
-      if(f.class)li.appendChild(el('div','where',String(f.class)+(f.method?' → '+f.method:'')));
-      var dl=calm?0:(.7+i*.16);li.style.animationDelay=dl+'s';
-      if(!calm&&i<8)setTimeout(function(){fx('tick')},dl*1000);
+    fs.forEach(function(f){
+      var li=el('li');li.appendChild(el('div','',(KIND[f.kind]?KIND[f.kind]+': ':'')+String(f.reason||'')));
+      if(f.class){var x=el('details');x.appendChild(el('summary','','Show where in the code'));x.appendChild(el('div','',String(f.class)+(f.method?' → '+f.method:'')));li.appendChild(x)}
       ul.appendChild(li);
     });
     r.appendChild(ul);
   }
   r.appendChild(rateBox(vk));
   var ft=el('div','result-foot');
-  ft.appendChild(el('span','',(d.classes?d.classes+' classes read · ':'')+(d.deleted?'your file has been deleted · this report is only on your screen':'')));
-  var b=el('button','btn btn-ghost btn-sm','Save report (.json)');b.type='button';
+  ft.appendChild(el('span','',d.deleted?'Your file has been deleted.':''));
+  var b=el('button','btn btn-ghost btn-sm','Save report');b.type='button';
   b.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='aegisscan-report.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
   ft.appendChild(b);r.appendChild(ft);
   r.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
 }
-/* stars + "was it right?": sends only the numbers, never the file or its name */
+/* "was it right?": sends only the answer, never the file or its name */
 function rateBox(verdict){
-  var box=el('div','rate'),pick={stars:0,accurate:''},timer=null;
-  box.appendChild(el('span','q','Rate this scan'));
-  var st=el('div','stars');st.setAttribute('role','group');st.setAttribute('aria-label','Star rating');
-  var btns=[];
-  function paint(n){btns.forEach(function(b,i){b.classList.toggle('on',i<n)})}
-  for(var i=1;i<=5;i++)(function(n){
-    var b=el('button','','★');b.type='button';b.setAttribute('aria-label',n+' star'+(n>1?'s':''));
-    b.onmouseenter=function(){paint(n)};b.onfocus=function(){paint(n)};
-    b.onclick=function(){pick.stars=n;paint(n);fx('tick');queue()};
-    btns.push(b);st.appendChild(b);
-  })(i);
-  st.onmouseleave=function(){paint(pick.stars)};
-  box.appendChild(st);
-  var acc=el('div','acc'),thx=el('span','thx');
+  var box=el('div','rate'),thx=el('span','muted');box.appendChild(el('span','','Was this right?'));
   [['yes','Right'],['no','Wrong'],['unsure','Not sure']].forEach(function(a){
     var b=el('button','',a[1]);b.type='button';
-    b.onclick=function(){pick.accurate=a[0];[].forEach.call(acc.children,function(x){x.classList.remove('on')});b.classList.add('on');fx('tick');queue()};
-    acc.appendChild(b);
+    b.onclick=async function(){
+      [].forEach.call(box.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
+      if(demo){thx.textContent='Thanks! (demo: nothing was sent)';return}
+      try{var res=await Tunnels.fetch('pay','/api/scan-feedback',{accurate:a[0],verdict:verdict});thx.textContent=res.ok?'Thanks, that helps.':'Feedback is not switched on yet.'}
+      catch(e){thx.textContent='Could not send feedback right now.'}
+    };
+    box.appendChild(b);
   });
-  box.appendChild(acc);box.appendChild(thx);
-  function queue(){clearTimeout(timer);timer=setTimeout(send,1200)}
-  async function send(){
-    thx.className='thx';
-    if(demo){thx.textContent='Thanks! (demo: nothing was sent)';return}
-    try{
-      var res=await Tunnels.fetch('pay','/api/scan-feedback',{stars:pick.stars||undefined,accurate:pick.accurate||undefined,verdict:verdict});
-      if(res.ok)thx.textContent='Thanks, that helps.';else{thx.className='thx err';thx.textContent='Feedback is not switched on yet.'}
-    }catch(e){thx.className='thx err';thx.textContent='Could not send feedback right now.'}
-  }
-  return box;
+  box.appendChild(thx);return box;
 }
-var ERR={402:'You are out of checks. Pick a pack below to continue.',413:'That file is too big for this server.',415:'That does not look like a JAR/ZIP file.',429:'Too many checks right now. Please wait a minute and try again.',503:'The scanner is busy. Please try again in a moment.'};
+var ERR={402:'You are out of checks. Pick a pack below to continue, or enter your licence key.',413:'That file is too big for this server.',415:'That does not look like a JAR/ZIP file.',429:'Too many checks right now. Please wait a minute and try again.',503:'The scanner is busy. Please try again in a moment.'};
 $('scanBtn').onclick=async function(){
   if(!state.file||state.busy)return;
-  state.busy=true;$('scanBtn').disabled=true;$('clearBtn').disabled=true;$('result').hidden=true;setStatus('Starting…');conShow(state.file.name);fx('clunk');
+  state.busy=true;$('scanBtn').disabled=true;$('clearBtn').disabled=true;$('result').hidden=true;setStatus('Starting…');meter(true);
   try{
     var r=await doScan(state.file);
     var d=r.json||{};
     if(r.status===200&&d.verdict){
-      await reveal(d);
+      meter(false);setStatus('');renderResult(d);
       if(d.left)showQuota({free_left:d.left.free,credits:d.left.credits,unlimited:d.left.unlimited,free_total:state.quota&&state.quota.free_total});else refreshQuota();
       if(demo)showQuota({free_left:1,free_total:3,credits:0});
     }else{
-      conHide();
+      meter(false);
       setStatus(ERR[r.status]||(d.error?String(d.error).slice(0,200):'Something went wrong (code '+r.status+').'),true);
       if(r.status===402)$('pricing').scrollIntoView({behavior:'smooth'});
     }
   }catch(e){
-    conHide();setStatus('Could not reach the scanner. It may be offline for a moment: try again shortly. Nothing was used up.',true);setPill(false);
+    meter(false);setStatus('Could not reach the scanner. It may be offline for a moment: try again shortly. Nothing was used up.',true);
   }
   state.busy=false;$('scanBtn').disabled=false;$('clearBtn').disabled=false;
 };
@@ -442,26 +287,7 @@ function showKey(k){
 }
 
 if(demo){$('demoBar').hidden=false}
-(function garage(){
-  var g=$('garage'),items=[].slice.call(g.querySelectorAll('.gm')),desc=$('gdesc'),cur=-1;
-  function on(i,quiet){
-    if(i===cur)return;cur=i;
-    items.forEach(function(x,j){x.classList.toggle('on',j===i)});
-    desc.textContent=items[i].getAttribute('data-desc')||'';
-    if(!quiet)fx('tick');
-  }
-  items.forEach(function(a,i){
-    a.addEventListener('mouseenter',function(){on(i)});
-    a.addEventListener('focus',function(){on(i)});
-    a.addEventListener('click',function(){fx('clunk')});
-  });
-  g.addEventListener('keydown',function(e){
-    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
-    e.preventDefault();
-    var n=(cur+(e.key==='ArrowDown'?1:items.length-1))%items.length;items[n].focus();
-  });
-  on(0,true);
-})();
+$('themeBtn').onclick=function(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('cw-theme',t)}catch(e){}};
 refreshQuota();
 })();
 </script>
