@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <script src="transitions.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Upload a Java JAR and get a verdict on viruses and trojans. AegisScan reads the code without running it, then deletes your file.">
+<meta name="description" content="Check a Java JAR or Minecraft mod for trojans and suspicious behaviour. AegisScan inspects the code without running it. Free checks included.">
 <meta name="theme-color" content="#0e7a4e">
-<title>AegisScan — check a JAR for trojans | Codewright Guild</title>
+<title>AegisScan — Check a JAR before you run it | Codewright Guild</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%230f8a56%22/%3E%3Cstop offset=%221%22 stop-color=%22%233cc878%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%225.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 9 L12 18 L21 27%22/%3E%3Cpath d=%22M43 9 L52 18 L43 27%22/%3E%3Cpath d=%22M36 7.5 L28 28.5%22/%3E%3C/g%3E%3Cpath fill=%22%23fff%22 d=%22M6 40 C13 40 18 36 24 36 H58 V44 H48 C48 48 45 51 42 52 V54 H50 V59 H14 V54 H22 V52 C19 51 16 48 16 44 H14 C10 44 7 42 6 40 Z%22/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
@@ -15,44 +15,253 @@
 </head>
 <body>
 <div class="demo-bar" id="demoBar" hidden>Demo mode: results below are made up so you can see the layout. Nothing is uploaded.</div>
-<nav><div class="wrap nav-in"><a class="logo" href="index.html"><span class="logo-img" role="img" aria-label="Codewright Guild"></span><span>Codewright Guild</span></a><div class="nav-links"><a href="#scan">Scan</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="dashboard.html">Dashboard</a></div><div class="nav-auth-slot"></div><button class="theme-toggle" id="themeBtn" type="button" aria-label="Toggle colour theme">◐</button></div></nav>
+<nav class="site-nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="aegis-scan.html" aria-label="AegisScan home">
+      <span class="logo-img" role="img" aria-label=""></span>
+      <span class="brand-lockup"><strong>AegisScan</strong><small>by Codewright Guild</small></span>
+    </a>
+    <div class="nav-links" aria-label="Main navigation">
+      <a href="#how-it-works">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">Questions</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <div class="nav-auth-slot"></div>
+    <a class="btn btn-primary btn-sm nav-cta" href="#scan">Scan a file</a>
+    <button class="theme-toggle" id="themeBtn" type="button" aria-label="Toggle colour theme" title="Toggle colour theme">◐</button>
+  </div>
+</nav>
 <main>
-<section class="hero" id="scan"><div class="wrap narrow">
- <div class="mark" aria-hidden="true">{ }</div>
- <h1>Is this JAR safe to run?</h1>
- <p class="lede">Drop it in and AegisScan checks it for trojans and token stealers. Your file is never run, and it's deleted after the check.</p>
- <div class="card">
-  <label class="drop" id="drop" tabindex="0"><input type="file" id="file" accept=".jar,.zip,application/java-archive,application/zip"><b>Drop your .jar here or click to choose</b><span class="muted">Up to <span id="maxMb">50</span> MB</span></label>
-  <div class="filebox" id="filebox" hidden><div><div class="fname" id="fname"></div><div class="tiny" id="fsize" style="margin:0"></div></div><div><button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Remove</button> <button class="btn btn-primary" id="scanBtn" type="button">Scan this file</button></div></div>
-  <div class="meter" id="meter" hidden><i></i></div>
-  <div class="status-line" id="status" role="status" aria-live="polite"></div>
-  <div class="result" id="result" hidden></div>
- </div>
- <p class="quota"><b id="qNum">–</b> <span id="qLabel">checking your free checks…</span></p>
- <details class="key"><summary>I have a licence key</summary><div class="field"><input id="licIn" aria-label="Licence key" placeholder="AEGIS-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="80"><button class="btn btn-ghost btn-sm" id="licBtn" type="button">Use key</button></div><p class="tiny" id="licMsg"></p></details>
-</div></section>
-<section class="section alt" id="how-it-works"><div class="wrap"><h2>How it works</h2><ol class="steps"><li><b>Upload your JAR.</b><p class="muted">It travels over an encrypted link to a private scanning machine.</p></li><li><b>We read the code.</b><p class="muted">AI looks for trojan behaviour. The program is never started.</p></li><li><b>Get your answer.</b><p class="muted">You see the verdict and the reasons, then the file is deleted.</p></li></ol><p class="tiny" style="margin-top:28px"><b>A clean result is not a guarantee.</b> Scanners can miss things, so keep your antivirus on and only run files you trust.</p></div></section>
-<section class="section" id="pricing"><div class="wrap"><h2>Need more checks?</h2><p class="muted" style="margin:-14px 0 24px">Pay once, no account needed. Your licence key appears right after payment.</p>
-<div class="plans" id="plans"></div>
-<div class="buybox" id="buybox" hidden><div class="card"><h3 id="buyTitle" style="margin:0 0 4px"></h3><p class="tiny" style="margin:0 0 8px">Pay with PayPal or a card. No account needed.</p><div id="paypal-btns"></div><div class="status-line" id="buyStatus" role="status" aria-live="polite"></div><div id="keyArea" hidden><p style="margin:12px 0 0">Payment received. Your licence key:</p><div class="keybox" id="keyText"></div><button class="btn btn-primary btn-sm" id="keyUse" type="button">Use this key now</button> <button class="btn btn-ghost btn-sm" id="keyCopy" type="button">Copy</button> <button class="btn btn-ghost btn-sm" id="keySave" type="button">Save .txt</button><p class="tiny">Keep it somewhere safe: anyone with the key can use your checks.</p></div></div></div>
-<p class="tiny" style="margin-top:16px">Prices in USD. Taxes and PayPal fees are handled at checkout. Fair use on monthly passes: up to 200 files and 50 MB per file.</p></div></section>
+  <section class="hero" id="scan">
+    <div class="wrap hero-layout">
+      <div class="hero-copy">
+        <p class="eyebrow">JAR security check</p>
+        <h1>Check a JAR before you run it.</h1>
+        <p class="lede">AegisScan checks Java archives for trojans, token stealers and other suspicious behaviour — without launching the file.</p>
+        <div class="trust-points" aria-label="Key details">
+          <span><i aria-hidden="true">✓</i> Your JAR is never run</span>
+          <span><i aria-hidden="true">✓</i> Up to 50 MB</span>
+          <span><i aria-hidden="true">✓</i> Free checks to start</span>
+        </div>
+        <div class="hero-shortcuts">
+          <a href="#how-it-works">See how it works <span aria-hidden="true">↘</span></a>
+          <button type="button" class="text-button" data-open-help>Have a question? Ask AegisScan</button>
+        </div>
+      </div>
 
-<section class="section faq" id="faq"><div class="wrap narrow"><h2>Questions</h2>
-<details id="threats"><summary>What does it look for?</summary><p>Remote access trojans, ransomware, token stealers, password and wallet stealers, downloaders, malware that reinstalls itself or infects other JARs, spyware and crypto miners.</p></details>
-<details><summary>Is my file kept?</summary><p>No. While it is being checked it sits briefly on the scanning machine, then it is deleted when the check ends, even if the check fails. We don't keep a copy, and we don't keep your report either: the results on this page, and the Save button, are the only copies, and they stay on your device. We keep a small log: the time, your network address (for the free-check limit) and the verdict.</p></details>
-<details><summary>Do you run my JAR?</summary><p>Never. The code is read as data, not started. Nothing from your file executes on our machine.</p></details>
-<details><summary>How big can the file be?</summary><p>Up to 50 MB. Bigger files are refused before they are sent.</p></details>
-<details><summary>What do the four verdicts mean?</summary><p><b>Clean:</b> nothing looked like a trojan. <b>Suspicious:</b> the code does things trojans often do, or looks unlike normal code, but there isn't enough evidence to call it malicious: read the reasons and the places in the code they point to. <b>Malicious:</b> it matches known trojan behaviour, so don't run it. <b>Incomplete:</b> something stopped us reading all of it, such as a damaged archive, a password-protected ZIP or a file nested too deep. An incomplete check does not use up a paid check.</p></details>
-<details><summary>Will it find obfuscated malware?</summary><p>It is built to. It judges what the code does, not what things are called, and it is trained on obfuscated code. But heavy disguise can still get past it, so a clean result is never proof.</p></details>
-<details><summary>It flagged my own mod. What now?</summary><p>Read the reasons first. If they point at specific code, check that code. If the result rests on the AI score alone, with no specific reasons, it can be a false alarm. Tell us with the "Right / Wrong" buttons under the result: that is how the scanner gets better.</p></details>
-<details><summary>Can the scanner be wrong?</summary><p>Yes. It can miss new or heavily disguised malware, and it can flag harmless code. Treat the verdict as a strong hint, keep your usual antivirus on, and only run files you trust.</p></details>
-<details><summary>How do the free checks work?</summary><p>Every visitor gets a few free checks, counted per network address so they can't be used over and over. "Your checks" shows how many are left. A check is only used when the scan finishes with a real verdict.</p></details>
-<details><summary>What does the monthly pass include?</summary><p>Unlimited checks with fair use of up to 200 files a month and 50 MB per file, plus a priority queue.</p></details>
-<details><summary>Do I need an account to pay?</summary><p>No. Pay as a guest with PayPal or a card and your licence key appears straight away. It is also shown on your dashboard. If it doesn't arrive, email us with your order number.</p></details>
-<details><summary>What do the Right / Wrong buttons do?</summary><p>They tell us whether the verdict was right. Nothing else: no file, no file name. It helps us tune the scanner.</p></details>
-</div></section>
+      <div class="card scanner-card" aria-labelledby="uploadTitle">
+        <div class="scanner-heading">
+          <div>
+            <p class="eyebrow">Start here</p>
+            <h2 id="uploadTitle">Scan a file</h2>
+          </div>
+          <span class="scanner-icon" aria-hidden="true">⌁</span>
+        </div>
+        <p class="scanner-intro">Choose a <strong>.jar</strong> or <strong>.zip</strong> archive. You will see a verdict and the reasons behind it.</p>
+        <label class="drop" id="drop" tabindex="0">
+          <input type="file" id="file" accept=".jar,.zip,application/java-archive,application/zip">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <b>Drop your file here</b>
+          <span class="muted">or <u>browse your device</u></span>
+          <span class="file-limit">Maximum file size: <strong><span id="maxMb">50</span> MB</strong></span>
+        </label>
+        <div class="filebox" id="filebox" hidden>
+          <div>
+            <div class="fname" id="fname"></div>
+            <div class="tiny" id="fsize" style="margin:0"></div>
+          </div>
+          <div class="file-actions">
+            <button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Remove</button>
+            <button class="btn btn-primary" id="scanBtn" type="button">Scan this file</button>
+          </div>
+        </div>
+        <div class="meter" id="meter" hidden><i></i></div>
+        <div class="status-line" id="status" role="status" aria-live="polite"></div>
+        <div class="result" id="result" hidden></div>
+        <p class="quota"><b id="qNum">–</b> <span id="qLabel">checking your free checks…</span></p>
+        <details class="key" id="licence">
+          <summary>Already have a licence key?</summary>
+          <div class="field">
+            <input id="licIn" aria-label="Licence key" placeholder="Paste your licence key" autocomplete="off" spellcheck="false" maxlength="80">
+            <button class="btn btn-ghost btn-sm" id="licBtn" type="button">Use key</button>
+          </div>
+          <p class="tiny" id="licMsg" aria-live="polite"></p>
+        </details>
+        <p class="upload-note">Your file is inspected as data, not executed. <a href="privacy.html">Privacy details</a></p>
+      </div>
+    </div>
+    <div class="wrap quick-links" aria-label="Popular questions">
+      <span>Quick links</span>
+      <a href="#faq-privacy">Is my file kept?</a>
+      <a href="#faq-verdicts">What do results mean?</a>
+      <a href="#pricing">How much does it cost?</a>
+    </div>
+  </section>
+
+  <section class="section alt" id="how-it-works">
+    <div class="wrap">
+      <div class="section-heading">
+        <p class="eyebrow">Straightforward by design</p>
+        <h2>Upload. Check. Understand.</h2>
+        <p class="section-lede">No setup and no account needed to try a scan.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-number">01</span>
+          <b>Choose your JAR</b>
+          <p class="muted">Select a Java archive from your device. Files up to 50 MB are accepted.</p>
+        </li>
+        <li>
+          <span class="step-number">02</span>
+          <b>We inspect the code</b>
+          <p class="muted">AegisScan looks for patterns linked to trojans. Your file is not started or executed.</p>
+        </li>
+        <li>
+          <span class="step-number">03</span>
+          <b>Review the report</b>
+          <p class="muted">See the verdict, a plain-language explanation and the code locations behind findings.</p>
+        </li>
+      </ol>
+      <div class="trust-strip">
+        <span class="trust-strip-icon" aria-hidden="true">⌑</span>
+        <div>
+          <strong>Your file is temporary.</strong>
+          <p>It is held on the scanning machine while the check runs, then deleted. We do not keep a copy of your file or report.</p>
+        </div>
+        <a href="#faq-privacy">How privacy works <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="safety-note"><strong>One important note:</strong> a clean result lowers concern, but it cannot prove a file is safe. Keep your usual antivirus on and only run files you trust.</p>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="section-heading pricing-heading">
+        <p class="eyebrow">No subscription required to start</p>
+        <h2>Start free. Add checks when needed.</h2>
+        <p class="section-lede">You get free checks first. Buy a pack only when you need more — no account required.</p>
+      </div>
+      <div class="plans" id="plans"></div>
+      <div class="buybox" id="buybox" hidden>
+        <div class="card">
+          <h3 id="buyTitle" style="margin:0 0 4px"></h3>
+          <p class="tiny" style="margin:0 0 8px">Pay with PayPal or a card. No account needed.</p>
+          <div id="paypal-btns"></div>
+          <div class="status-line" id="buyStatus" role="status" aria-live="polite"></div>
+          <div id="keyArea" hidden>
+            <p style="margin:12px 0 0">Payment received. Your licence key:</p>
+            <div class="keybox" id="keyText"></div>
+            <button class="btn btn-primary btn-sm" id="keyUse" type="button">Use this key now</button>
+            <button class="btn btn-ghost btn-sm" id="keyCopy" type="button">Copy</button>
+            <button class="btn btn-ghost btn-sm" id="keySave" type="button">Save .txt</button>
+            <p class="tiny">Keep it somewhere safe: anyone with the key can use your checks.</p>
+          </div>
+        </div>
+      </div>
+      <p class="pricing-footnote">Prices are in USD. Taxes and any PayPal fees are shown at checkout. The monthly pass covers up to 200 files per month, with a 50 MB limit per file.</p>
+    </div>
+  </section>
+
+  <section class="section alt faq" id="faq">
+    <div class="wrap faq-layout">
+      <div class="faq-intro">
+        <p class="eyebrow">Need a quick answer?</p>
+        <h2>Questions, answered.</h2>
+        <p class="muted">The essentials are here. You can also ask the on-page helper and jump straight to the right answer.</p>
+        <button type="button" class="btn btn-ghost" data-open-help>Ask AegisScan</button>
+      </div>
+      <div class="faq-list">
+        <details id="faq-minecraft">
+          <summary>Can I scan Minecraft mods and plugins?</summary>
+          <p>Yes. AegisScan accepts Java <code>.jar</code> files, including Minecraft mods and plugins. Review the reasons behind a suspicious result before deciding a file is harmful.</p>
+        </details>
+        <details id="faq-detection">
+          <summary>What does AegisScan look for?</summary>
+          <p>Remote access trojans, token/password/wallet stealers, ransomware, downloaders, spyware, crypto miners, and code that tries to persist or spread.</p>
+        </details>
+        <details id="faq-privacy">
+          <summary>Is my file kept or shared?</summary>
+          <p>Your file is held briefly on the scanning machine while it is checked, then deleted — even if the check fails. We do not keep a copy of the file or your report. A small service log records the time, your network address (used for the free-check limit) and the verdict.</p>
+        </details>
+        <details id="faq-execution">
+          <summary>Does the scanner run my JAR?</summary>
+          <p>No. The JAR is read as data. Nothing inside your file is started or executed by the scanner.</p>
+        </details>
+        <details id="faq-files">
+          <summary>Which files can I upload?</summary>
+          <p>Java <code>.jar</code> and <code>.zip</code> archives up to 50 MB. Larger files are rejected before upload.</p>
+        </details>
+        <details id="faq-verdicts">
+          <summary>What do the results mean?</summary>
+          <p><strong>Clean:</strong> nothing detected looked like a trojan. <strong>Suspicious:</strong> some behaviour looks risky or unusual, but there is not enough evidence to call it malicious. <strong>Malicious:</strong> the code matches known trojan behaviour. <strong>Incomplete:</strong> part of the archive could not be checked; an incomplete result does not use a paid check.</p>
+        </details>
+        <details id="faq-accuracy">
+          <summary>Can it miss malware or flag a harmless mod?</summary>
+          <p>Yes. It can miss new or heavily disguised malware, and it can flag harmless code. Obfuscation can make detection harder. A clean result is not a guarantee, and a suspicious result is not proof on its own.</p>
+        </details>
+        <details id="faq-false-positive">
+          <summary>My own mod was flagged. What should I do?</summary>
+          <p>Start with the findings and the code locations they point to. A result based only on an unusual AI score can be a false alarm. Use the Right / Wrong buttons below the report to send verdict feedback; the file and its name are not sent with that feedback.</p>
+        </details>
+        <details id="faq-free">
+          <summary>How do free checks work?</summary>
+          <p>Visitors get a few free checks, counted by network address to limit repeat use. Your remaining checks appear under the upload box. A check is only used when a scan finishes with a real verdict.</p>
+        </details>
+        <details id="faq-pricing">
+          <summary>What happens when I need more checks?</summary>
+          <p>Choose a single check, a bundle, or the monthly pass in the pricing section. Prices are in USD and the monthly pass covers up to 200 files per month.</p>
+          <a class="faq-link" href="#pricing">See plans and prices →</a>
+        </details>
+        <details id="faq-payment">
+          <summary>Do I need an account to pay?</summary>
+          <p>No. You can pay as a guest with PayPal or a card. Your licence key is shown after payment and is also available on your dashboard.</p>
+        </details>
+        <details id="faq-licence">
+          <summary>Where do I enter my licence key?</summary>
+          <p>Open “Already have a licence key?” below the upload area, paste your key and select “Use key”. It is saved in this browser.</p>
+          <a class="faq-link" href="#licence">Go to licence key entry →</a>
+        </details>
+        <details id="faq-feedback">
+          <summary>What do the Right / Wrong buttons send?</summary>
+          <p>Only your feedback choice and the scan verdict. The scanned file and its file name are not sent with the feedback.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 </main>
-<footer><div class="wrap">© Codewright Guild · <a href="privacy.html">Privacy</a> · <a href="index.html#contact">Contact</a> · <a href="dashboard.html">Dashboard</a></div></footer>
+
+<div class="help-widget">
+  <section class="help-panel" id="helpPanel" aria-labelledby="helpTitle" hidden>
+    <div class="help-panel-head">
+      <div><p class="eyebrow">Instant site guide</p><h2 id="helpTitle">Ask AegisScan</h2></div>
+      <button class="help-close" id="helpClose" type="button" aria-label="Close help">×</button>
+    </div>
+    <p class="help-intro">Ask about scanning, privacy, results or pricing. I’ll point you to the right place.</p>
+    <form id="helpForm" class="help-form">
+      <label class="sr-only" for="helpQuestion">Your question</label>
+      <input id="helpQuestion" type="search" placeholder="e.g. Is my Minecraft mod safe?" autocomplete="off" maxlength="160">
+      <button class="btn btn-primary" type="submit">Ask</button>
+    </form>
+    <div class="help-suggestions" id="helpSuggestions" aria-label="Popular questions">
+      <button type="button" data-help-query="Is my file kept?">File privacy</button>
+      <button type="button" data-help-query="What does suspicious mean?">Results</button>
+      <button type="button" data-help-query="How much does it cost?">Pricing</button>
+    </div>
+    <div class="help-results" id="helpResults" aria-live="polite" aria-atomic="true">
+      <p class="help-hint">Try a question above, or choose one of the quick topics.</p>
+    </div>
+    <p class="help-footnote">This helper works on this page only. No paid AI service or external API is used.</p>
+  </section>
+  <button class="help-launcher" id="helpLauncher" type="button" aria-expanded="false" aria-controls="helpPanel">
+    <span aria-hidden="true" class="help-launcher-icon">?</span><span>Ask AegisScan</span>
+  </button>
+</div>
+<footer><div class="wrap footer-in">
+  <span>© Codewright Guild</span>
+  <div><a href="privacy.html">Privacy</a><a href="index.html#contact">Contact</a><a href="dashboard.html">Dashboard</a></div>
+</div></footer>
+<script src="aegis-helper.js" defer></script>
 <script src="tunnels.js"></script>
 <script>
 (function(){'use strict';
