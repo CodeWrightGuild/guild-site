@@ -1,0 +1,15 @@
+CODEWRIGHT GUILD — UPDATED WEBSITE
+
+IMPORTANT: This ZIP is intentionally FLAT. index.html is at the ZIP ROOT.
+
+To deploy to GitHub Pages when the site is published from the repository root:
+1. Open the repository's published branch and root folder (usually main / root).
+2. Replace the existing files with the CONTENTS of this ZIP. Do not create or upload a nested guild-site-main folder.
+3. Confirm that index.html is directly beside dashboard.html, auth.js, community-links.js, and the other files.
+4. Commit the changes.
+
+The updated homepage has a Join the community button in the hero and Community in the navigation.
+To set actual invite destinations, edit community-links.js and fill in the Discord and WhatsApp URLs.
+A real Discord invite URL was not present in the supplied source, so the current Discord card falls back to an email invite request until you add one.
+
+If GitHub Pages is configured to publish from a /docs folder or a different branch, deploy these root-level contents to that configured publishing location instead.
