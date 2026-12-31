@@ -4,7 +4,7 @@
   if (!host) return;
 
   var links = Array.isArray(window.CW_COMMUNITY_LINKS) ? window.CW_COMMUNITY_LINKS : [];
-  var email = "hello@codewrightguild.com";
+  var email = "codewrightguild@gmail.com";
   var allowedProtocols = ["https:"];
 
   function safeUrl(value) {
