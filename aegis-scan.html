@@ -263,10 +263,12 @@
 </div></footer>
 <script src="aegis-helper.js" defer></script>
 <script src="tunnels.js"></script>
+<script src="aegis-result.js"></script>
 <script>
 (function(){'use strict';
 var CFG={
   MAX_MB:50,
+  SCAN_URL:'',              /* address of scan_server.py (https://...). Empty = use the pay tunnels from tunnels.json */
   PAYPAL_CLIENT_ID:'',      /* put your PayPal client id here (the same one payserver uses) to turn the Buy buttons on */
   CONTACT:'codewrightguild@gmail.com'
 };
@@ -287,24 +289,46 @@ function setStatus(t,err){var s=$('status');s.textContent=t||'';s.className='sta
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 
 /* ---------- backend calls (the demo versions make up plausible answers) ---------- */
+async function scanPost(path,body){
+  if(!CFG.SCAN_URL)return Tunnels.fetch('pay',path,body);
+  return fetch(CFG.SCAN_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+}
+function scanUpload(file,headers){
+  if(!CFG.SCAN_URL)return Tunnels.upload('pay','/api/scan',file,headers,progress);
+  return new Promise(function(ok,no){
+    var x=new XMLHttpRequest();x.open('POST',CFG.SCAN_URL+'/api/scan',true);x.timeout=240000;
+    x.setRequestHeader('Content-Type','application/octet-stream');
+    Object.keys(headers).forEach(function(k){x.setRequestHeader(k,headers[k])});
+    x.upload.onprogress=function(e){if(e.lengthComputable)progress(e.loaded/e.total)};
+    x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}ok({status:x.status,json:j})};
+    x.onerror=x.ontimeout=function(){no(new Error('network error'))};
+    x.send(file);
+  });
+}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 async function getQuota(){
   if(demo){await sleep(300);return {free_left:2,free_total:3,credits:state.lic?38:0,plan:state.lic?'40 checks':'',max_mb:CFG.MAX_MB}}
-  return Tunnels.json('pay','/api/scan-quota',{licence:state.lic||undefined});
+  var r=await scanPost('/api/scan-quota',{licence:state.lic||undefined});
+  if(!r.ok)throw new Error('quota '+r.status);
+  return r.json();
 }
 async function doScan(file){
   if(demo){
     for(var i=1;i<=10;i++){await sleep(120);progress(i/10)}
     await sleep(900);
-    return {status:200,json:{verdict:'suspicious',score:0.71,classes:214,deleted:true,left:{free:1,credits:0},
-      summary:'The code reads the game session token and sends data to a Discord webhook.',
-      findings:[
-       {severity:'high',kind:'tokenstealer',class:'a/b/c/D',method:'run',reason:'Reads the Minecraft session token, then makes a network request to a webhook address.'},
-       {severity:'medium',kind:'downloader',class:'a/b/e/F',method:'<clinit>',reason:'Downloads bytes from a web address and loads them as code at run time.'},
-       {severity:'low',kind:'',class:'a/b/g/H',method:'x',reason:'Hidden strings: this method is far more unusual than clean code (language model score 8.1 vs normal 4.8).'}]}};
+    return {status:200,json:{verdict:'suspicious',classes:214,deleted:true,left:{free:1,credits:0},
+      summary:'Some code matches behaviour that harmful programs use.',
+      report:{short:['DOWNLOADS 1 file(s) from the internet AND RUNS them.','Gets data from 2 web address(es), listed under WEB LINKS.'],
+        kinds:[{level:3,count:1,could:'Runs another program. Check what it is and where that file came from.'},
+               {level:3,count:1,could:'Downloads something onto the computer: an update, data, or malware.'},
+               {level:2,count:3,could:'Calls code indirectly. Many normal programs do; it also hides what is called.'}],
+        items:[{level:3,could:'Runs another program. Check what it is and where that file came from.',where:'a.b.C.run @73',code:'new ProcessBuilder(t2).start();',seen:'      - starts the program "c.bat", the file saved earlier from a server'},
+               {level:3,could:'Downloads something onto the computer: an update, data, or malware.',where:'a.b.C.run @36',code:'java.nio.file.Files.copy(var0, t2, t1);',seen:'      - saves what came from a server into the file "c.bat"'}],
+        links:[{url:'http://example.invalid/update',contacted:true,runs:true,saved_as:'c.bat'},{url:'http://example.invalid/news',contacted:true,runs:false,saved_as:''}],
+        ips:[],unknown:[{title:'Replies from a server',could:'anything the server chooses at that moment.'}]}}};
   }
   var h={};if(state.lic)h['X-Licence']=state.lic;
-  return Tunnels.upload('pay','/api/scan',file,h,progress);
+  return scanUpload(file,h);
 }
 var calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function meter(on){var m=$('meter');m.hidden=!on;m.classList.remove('busy');m.firstElementChild.style.width='0'}
@@ -364,7 +388,8 @@ function renderResult(d){
   var vk=VERD[d.verdict]?d.verdict:'incomplete',v=VERD[vk];
   r.className='result v-'+vk;
   var top=el('div','verdict');top.appendChild(el('h3','',v[0]));top.appendChild(el('p','',v[1]));
-  if(d.summary)top.appendChild(el('p','tiny',d.summary));r.appendChild(top);
+  if(d.summary)top.appendChild(el('p','tiny',d.summary));
+  if(d.report&&window.AegisResult)AegisResult.render(r,d,v);else r.appendChild(top);
   var fs=Array.isArray(d.findings)?d.findings.slice(0,50):[];
   if(fs.length){
     var ul=el('ul','findings');
@@ -378,7 +403,7 @@ function renderResult(d){
   r.appendChild(rateBox(vk));
   var ft=el('div','result-foot');
   ft.appendChild(el('span','',d.deleted?'Your file has been deleted.':''));
-  var b=el('button','btn btn-ghost btn-sm','Save report');b.type='button';
+  var b=el('button','btn btn-ghost btn-sm','Save report data (JSON)');b.type='button';b.hidden=!!(d.files&&d.files.summary_pdf);
   b.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='aegisscan-report.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
   ft.appendChild(b);r.appendChild(ft);
   r.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
@@ -391,7 +416,7 @@ function rateBox(verdict){
     b.onclick=async function(){
       [].forEach.call(box.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
       if(demo){thx.textContent='Thanks! (demo: nothing was sent)';return}
-      try{var res=await Tunnels.fetch('pay','/api/scan-feedback',{accurate:a[0],verdict:verdict});thx.textContent=res.ok?'Thanks, that helps.':'Feedback is not switched on yet.'}
+      try{var res=await scanPost('/api/scan-feedback',{accurate:a[0],verdict:verdict});thx.textContent=res.ok?'Thanks, that helps.':'Feedback is not switched on yet.'}
       catch(e){thx.textContent='Could not send feedback right now.'}
     };
     box.appendChild(b);

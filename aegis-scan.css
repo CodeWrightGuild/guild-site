@@ -308,3 +308,31 @@ footer{padding:24px 0 34px}
   .quick-links{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.help-launcher,.drop{transition:none}}
+
+/* ---------- scan result: risk circle and findings ---------- */
+.result .risk-top{display:flex;flex-direction:column;gap:16px;border-color:var(--risk);background:color-mix(in srgb,var(--risk) 9%,transparent)}
+.risk-ring{position:relative;width:132px;height:132px;flex:none;margin:0 auto}
+.risk-ring svg{width:100%;height:100%;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--risk) 45%,transparent))}
+.risk-ring .track{fill:color-mix(in srgb,var(--risk) 16%,transparent);stroke:color-mix(in srgb,var(--risk) 25%,transparent);stroke-width:11}
+.risk-ring .arc{fill:none;stroke:var(--risk);stroke-width:11;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.1s var(--ease)}
+.risk-ring.partial .track{stroke-dasharray:5 5}
+.risk-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.risk-mid b{font-size:36px;color:var(--ink)}
+.risk-mid span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+.risk-words{min-width:0}
+.risk-words h3{text-align:center}
+.risk-words ul{margin:4px 0 8px 18px}
+.risk-can{font-weight:700;margin-top:10px}
+.risk-section{padding:16px 22px;border-top:1px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.risk-section h4{margin:0 0 6px;font-size:16px}
+.risk-item{padding:8px 0;border-top:1px solid var(--line)}
+.risk-item summary{cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.risk-tag{flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;color:#fff;background:#64748b}
+.risk-tag.l3{background:#dc2626}.risk-tag.l2{background:#c2620a}
+.risk-line{margin:10px 0 0;padding-left:12px;border-left:3px solid var(--line)}
+.risk-line code,.risk-row code{display:block;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.risk-line pre{margin:4px 0 0;font:inherit;font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.risk-row{padding:8px 0;border-top:1px solid var(--line)}
+.risk-row.bad{border-left:4px solid #dc2626;padding-left:10px}
+.risk-downloads{display:flex;gap:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.risk-ring .arc{transition:none}}
