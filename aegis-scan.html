@@ -268,7 +268,7 @@
 (function(){'use strict';
 var CFG={
   MAX_MB:50,
-  SCAN_URL:'',              /* address of scan_server.py (https://...). Empty = use the pay tunnels from tunnels.json */
+  SCAN_URL:'',              /* leave empty: uses your payment server through the tunnels in tunnels.json */
   PAYPAL_CLIENT_ID:'',      /* put your PayPal client id here (the same one payserver uses) to turn the Buy buttons on */
   CONTACT:'codewrightguild@gmail.com'
 };
@@ -343,7 +343,7 @@ function showQuota(q){
   state.quota=q;
   var n=$('qNum'),l=$('qLabel');
   if(!q){n.textContent='';l.textContent='The scanner is offline right now. Please try again shortly.';return}
-  if(q.unlimited){n.textContent='∞';l.textContent='monthly pass'+(q.until?' until '+q.until:'');return}
+  if(q.unlimited){n.textContent='∞';l.textContent='unlimited checks'+(q.until?' until '+q.until:'');return}
   var total=(q.free_left||0)+(q.credits||0);
   n.textContent=total;
   l.textContent=q.credits?(q.credits+' paid + '+(q.free_left||0)+' free left'):'free checks left';
